@@ -296,6 +296,7 @@ export default function Navbar() {
   const NAV_LINKS = [
     { label: 'Home', href: '/' },
     { label: 'Work', href: '/works' },
+    { label: 'Store', href: '/store' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' }
   ];

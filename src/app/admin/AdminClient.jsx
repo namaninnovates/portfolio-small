@@ -4,11 +4,22 @@ import { useState, useEffect, useRef } from 'react'
 import { createWork, updateWork, deleteWork, getUploadPresignedUrl, updateWorksOrder } from '@/app/actions/workActions'
 import { logoutAction } from '@/app/actions/authActions'
 import { deleteEnquiry } from '@/app/actions/enquiryActions'
+import { resendOrderEmailAction } from '@/app/actions/orderActions'
 
-export default function AdminClient({ initialWorks, initialEnquiries = [] }) {
+export default function AdminClient({
+  initialWorks,
+  initialEnquiries = [],
+  initialOrders = [],
+  initialStoreViews = [],
+  storeViewStats = { totalViews: 0, uniqueVisitors: 0 },
+}) {
   const [works, setWorks] = useState(initialWorks)
   const [enquiries, setEnquiries] = useState(initialEnquiries)
+  const [ordersList, setOrdersList] = useState(initialOrders)
+  const [storeViews] = useState(initialStoreViews)
   const [activeTab, setActiveTab] = useState('works')
+  const [orderSubTab, setOrderSubTab] = useState('purchases')
+  const [resendingOrderId, setResendingOrderId] = useState(null)
   const [editingWork, setEditingWork] = useState(null)
   const [isPending, setIsPending] = useState(false)
   const [isWidgetLoading, setIsWidgetLoading] = useState(false)
@@ -259,6 +270,32 @@ export default function AdminClient({ initialWorks, initialEnquiries = [] }) {
     await logoutAction()
   }
 
+  const handleResendEmail = async (orderId) => {
+    setResendingOrderId(orderId)
+    try {
+      const res = await resendOrderEmailAction(orderId)
+      if (res?.error) {
+        alert(res.error)
+      } else if (res?.order) {
+        setOrdersList((prev) => prev.map((o) => (o.id === orderId ? res.order : o)))
+      }
+    } catch (err) {
+      alert('Failed to resend email: ' + (err.message || 'Unknown error'))
+    } finally {
+      setResendingOrderId(null)
+    }
+  }
+
+  const paidOrders = ordersList.filter((o) => o.status === 'paid')
+  const totalRevenue = paidOrders.reduce((acc, o) => acc + Math.round((o.amount || 0) / 100), 0)
+  const emailsSentCount = paidOrders.filter(
+    (o) => o.emailStatus === 'sent' || o.emailStatus === 'sent_link_only'
+  ).length
+  const conversionRate =
+    storeViewStats.uniqueVisitors > 0
+      ? ((paidOrders.length / storeViewStats.uniqueVisitors) * 100).toFixed(1)
+      : '0.0'
+
   const previewUrl = uploadedMedia?.url || editingWork?.imageUrl?.split('#pos=')[0] || '';
   const previewMediaType = uploadedMedia?.type || editingWork?.mediaType || 'image';
   
@@ -288,6 +325,12 @@ export default function AdminClient({ initialWorks, initialEnquiries = [] }) {
           >
             Enquiries
           </button>
+          <button 
+            onClick={() => setActiveTab('orders')}
+            className={`px-4 py-2 font-label-mono text-label-mono uppercase border-4 border-on-background transition-all ${activeTab === 'orders' ? 'bg-primary text-on-primary shadow-[4px_4px_0_0_#000] -translate-y-1' : 'bg-surface-variant text-on-background hover:bg-primary hover:text-on-primary'}`}
+          >
+            Store &amp; Orders ({paidOrders.length})
+          </button>
         </div>
         <button 
           onClick={handleLogout}
@@ -299,7 +342,7 @@ export default function AdminClient({ initialWorks, initialEnquiries = [] }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Form Section */}
-        <div className="lg:col-span-1">
+        <div className={activeTab === 'works' ? 'lg:col-span-1' : 'hidden'}>
           <div className="bg-background border-4 border-on-background neo-shadow p-6 sticky top-8">
             <h2 className="font-headline-md uppercase mb-6 flex justify-between items-center">
               {editingWork ? 'Edit Work' : 'Add New Work'}
@@ -499,7 +542,7 @@ export default function AdminClient({ initialWorks, initialEnquiries = [] }) {
         </div>
 
         {/* List Section / Live Preview */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className={`${activeTab === 'works' ? 'lg:col-span-2' : 'lg:col-span-3'} space-y-4`}>
           {showPreview ? (
             <div className="sticky top-8">
               <h2 className="font-headline-md uppercase mb-6 flex items-center gap-2"><span className="material-symbols-outlined text-cobalt">visibility</span> Live Preview</h2>
@@ -645,6 +688,262 @@ export default function AdminClient({ initialWorks, initialEnquiries = [] }) {
               </div>
               )}
             </>
+          ) : activeTab === 'orders' ? (
+            <div className="space-y-6">
+              {/* Top 4 Store Analytics Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-background border-4 border-on-background neo-shadow p-4">
+                  <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
+                    STORE PAGE VIEWS
+                  </span>
+                  <span className="font-display-xl text-4xl text-on-background leading-none block">
+                    {storeViewStats.totalViews}
+                  </span>
+                  <span className="font-label-mono text-[10px] text-cobalt mt-1 block">
+                    {storeViewStats.uniqueVisitors} unique visitors
+                  </span>
+                </div>
+
+                <div className="bg-primary-container border-4 border-on-background neo-shadow p-4">
+                  <span className="font-label-mono text-[10px] uppercase text-on-background block mb-1">
+                    TOTAL BOUGHT (PAID)
+                  </span>
+                  <span className="font-display-xl text-4xl text-on-background leading-none block">
+                    {paidOrders.length}
+                  </span>
+                  <span className="font-label-mono text-[10px] text-on-background/80 mt-1 block">
+                    {conversionRate}% conversion
+                  </span>
+                </div>
+
+                <div className="bg-background border-4 border-on-background neo-shadow p-4">
+                  <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
+                    STORE REVENUE
+                  </span>
+                  <span className="font-display-xl text-4xl text-secondary leading-none block">
+                    ₹{totalRevenue}
+                  </span>
+                  <span className="font-label-mono text-[10px] text-on-surface-variant mt-1 block">
+                    {ordersList.length} total checkout attempts
+                  </span>
+                </div>
+
+                <div className="bg-background border-4 border-on-background neo-shadow p-4">
+                  <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
+                    EMAILS DELIVERED
+                  </span>
+                  <span className="font-display-xl text-4xl text-primary leading-none block">
+                    {emailsSentCount}
+                  </span>
+                  <span className="font-label-mono text-[10px] text-on-surface-variant mt-1 block">
+                    out of {paidOrders.length} paid orders
+                  </span>
+                </div>
+              </div>
+
+              {/* Sub-tab Switcher: Purchases & Mail Logs vs Store Visitors */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b-4 border-on-background pb-3">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOrderSubTab('purchases')}
+                    className={`px-4 py-2 font-label-mono text-xs uppercase border-2 border-on-background transition-all cursor-pointer ${
+                      orderSubTab === 'purchases'
+                        ? 'bg-on-background text-primary-container'
+                        : 'bg-background text-on-background hover:bg-primary-container'
+                    }`}
+                  >
+                    Purchases &amp; Mail Details ({ordersList.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOrderSubTab('visitors')}
+                    className={`px-4 py-2 font-label-mono text-xs uppercase border-2 border-on-background transition-all cursor-pointer ${
+                      orderSubTab === 'visitors'
+                        ? 'bg-on-background text-primary-container'
+                        : 'bg-background text-on-background hover:bg-primary-container'
+                    }`}
+                  >
+                    Store Visitors ({storeViewStats.totalViews})
+                  </button>
+                </div>
+              </div>
+
+              {orderSubTab === 'purchases' ? (
+                ordersList.length === 0 ? (
+                  <p className="bg-surface-variant p-4 border-4 border-on-background font-body-md text-on-surface-variant">
+                    No checkout orders recorded yet.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4">
+                    {ordersList.map((order) => {
+                      const mailBadge =
+                        order.emailStatus === 'sent'
+                          ? { label: 'MAIL SENT (WITH .ZIP)', cls: 'bg-primary-container text-on-background border-on-background' }
+                          : order.emailStatus === 'sent_link_only'
+                          ? { label: 'MAIL SENT (LINK ONLY)', cls: 'bg-cobalt text-white border-on-background' }
+                          : order.emailStatus === 'failed'
+                          ? { label: 'MAIL FAILED', cls: 'bg-error text-white border-on-background' }
+                          : order.emailStatus === 'skipped'
+                          ? { label: 'MAIL SKIPPED', cls: 'bg-surface-variant text-on-surface-variant border-outline' }
+                          : { label: 'MAIL PENDING', cls: 'bg-surface-variant text-on-surface-variant border-outline' };
+
+                      return (
+                        <div key={order.id} className="bg-background border-4 border-on-background neo-shadow p-4 md:p-5">
+                          <div className="flex flex-wrap justify-between items-start gap-4 mb-4 pb-4 border-b-2 border-on-background border-dashed">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <span className="font-headline-md text-lg uppercase">
+                                  {order.customerName || 'Buyer'}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-label-mono uppercase px-2 py-0.5 border-2 ${
+                                    order.status === 'paid'
+                                      ? 'bg-primary-container text-on-surface border-on-background'
+                                      : 'bg-surface-variant text-on-surface-variant border-outline'
+                                  }`}
+                                >
+                                  {order.status}
+                                </span>
+                                <span className={`text-[10px] font-label-mono uppercase px-2 py-0.5 border-2 ${mailBadge.cls}`}>
+                                  {mailBadge.label}
+                                </span>
+                              </div>
+                              <a href={`mailto:${order.customerEmail}`} className="font-body-md text-cobalt hover:underline block text-sm">
+                                {order.customerEmail}
+                              </a>
+                              {order.customerPhone && (
+                                <span className="font-label-mono text-xs text-on-surface-variant block mt-0.5">
+                                  {order.customerPhone}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="text-right">
+                              <span className="block font-display-xl text-2xl text-secondary leading-none">
+                                ₹{Math.round(order.amount / 100)}
+                              </span>
+                              <span className="block font-label-mono text-[11px] text-on-surface-variant mt-1">
+                                Downloads: {order.downloadCount}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Razorpay & Mail Sent Details Grid */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] font-label-mono text-on-surface-variant bg-surface-container-low p-3 border-2 border-on-background/20">
+                            <div className="space-y-1">
+                              <div>
+                                <span className="text-outline">ORDER ID: </span>
+                                <span className="select-all text-on-surface">{order.razorpayOrderId}</span>
+                              </div>
+                              <div>
+                                <span className="text-outline">PAYMENT ID: </span>
+                                <span className="select-all text-on-surface">{order.razorpayPaymentId || 'N/A'}</span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <div>
+                                <span className="text-outline">MAIL SENT TO: </span>
+                                <span className="text-on-surface">{order.customerEmail}</span>
+                              </div>
+                              <div>
+                                <span className="text-outline">MAIL SENT AT: </span>
+                                <span className="text-on-surface">
+                                  {order.emailSentAt ? new Date(order.emailSentAt).toLocaleString() : 'Not sent yet'}
+                                </span>
+                              </div>
+                              {order.emailMessageId && (
+                                <div className="truncate">
+                                  <span className="text-outline">SMTP MSG ID: </span>
+                                  <span className="select-all text-on-surface">{order.emailMessageId}</span>
+                                </div>
+                              )}
+                              {order.emailError && (
+                                <div className="text-error">
+                                  <span>MAIL ERROR: </span>
+                                  <span>{order.emailError}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap justify-between items-center gap-3 text-xs font-label-mono text-on-surface-variant mt-3">
+                            <span>Created: {new Date(order.createdAt).toLocaleString()}</span>
+                            <div className="flex flex-wrap items-center gap-3">
+                              {order.status === 'paid' && (
+                                <button
+                                  type="button"
+                                  disabled={resendingOrderId === order.id}
+                                  onClick={() => handleResendEmail(order.id)}
+                                  className="bg-primary-container hover:bg-cobalt hover:text-white text-on-background border-2 border-on-background px-3 py-1 font-label-mono text-[10px] uppercase cursor-pointer transition-colors disabled:opacity-50"
+                                >
+                                  {resendingOrderId === order.id ? 'SENDING...' : 'RESEND EMAIL + .ZIP'}
+                                </button>
+                              )}
+                              {order.downloadToken && (
+                                <a
+                                  href={`/api/download?token=${order.downloadToken}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-cobalt hover:underline uppercase text-xs"
+                                >
+                                  Download .ZIP
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : (
+                /* Store Visitors Log */
+                storeViews.length === 0 ? (
+                  <p className="bg-surface-variant p-4 border-4 border-on-background font-body-md text-on-surface-variant">
+                    No store page views tracked yet. Visit /store to test view tracking.
+                  </p>
+                ) : (
+                  <div className="bg-background border-4 border-on-background neo-shadow overflow-x-auto">
+                    <table className="w-full text-left border-collapse font-label-mono text-xs">
+                      <thead>
+                        <tr className="bg-surface-container-high border-b-4 border-on-background uppercase text-[10px]">
+                          <th className="p-3">Visitor ID</th>
+                          <th className="p-3">Device</th>
+                          <th className="p-3">Source / Referrer</th>
+                          <th className="p-3">Location</th>
+                          <th className="p-3">Viewed At</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {storeViews.map((view) => (
+                          <tr key={view.id} className="border-b border-on-background/15 hover:bg-surface-container-low">
+                            <td className="p-3 text-on-background">{view.visitorId}</td>
+                            <td className="p-3">
+                              <span
+                                className={`px-2 py-0.5 border border-on-background text-[10px] uppercase ${
+                                  view.device === 'Mobile' ? 'bg-primary-container text-on-background' : 'bg-surface-variant text-on-background'
+                                }`}
+                              >
+                                {view.device}
+                              </span>
+                            </td>
+                            <td className="p-3 text-on-surface-variant max-w-[240px] truncate">
+                              {view.referrer || 'Direct'}
+                            </td>
+                            <td className="p-3 text-on-surface-variant">{view.country || 'Local / Unknown'}</td>
+                            <td className="p-3 text-on-surface-variant whitespace-nowrap">
+                              {new Date(view.createdAt).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              )}
+            </div>
           ) : (
             <>
               <h2 className="font-headline-md uppercase mb-6">Enquiries ({enquiries.length})</h2>

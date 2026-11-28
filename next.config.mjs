@@ -47,6 +47,20 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: '/buy',
+        destination: '/store',
+        permanent: true,
+      },
+      {
+        source: '/product',
+        destination: '/store',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

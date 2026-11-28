@@ -46,3 +46,6 @@ package-lock.json
 dev.db
 migration_state.json
 
+
+# Daedal metadata
+.daedal/
