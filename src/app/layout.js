@@ -51,6 +51,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`light ${anton.variable} ${hankenGrotesk.variable} ${spaceMono.variable}`} style={{ overflowX: 'clip' }}>
       <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-G69D0FR7FL" strategy="lazyOnload" />
         <Script id="google-analytics" strategy="lazyOnload">
           {`
@@ -64,18 +65,6 @@ export default function RootLayout({ children }) {
 
       </head>
       <body className="text-on-background font-body-md w-full selection:bg-primary-container selection:text-on-background cursor-none" style={{ overflowX: 'clip' }}>
-        {/* Load Material Symbols asynchronously — single non-blocking load */}
-        <Script id="material-icons-css" strategy="afterInteractive">
-          {`
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap';
-            document.head.appendChild(link);
-          `}
-        </Script>
-        <noscript>
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" />
-        </noscript>
         <LenisProvider>
           <InteractiveBackground />
           {children}
