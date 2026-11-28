@@ -323,12 +323,13 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <button 
+          <Link
+            href="/store"
+            onClick={() => setIsMobileMenuOpen(false)}
             className="mt-2 bg-secondary-container text-on-secondary-container border-4 border-on-background px-6 py-3 font-headline-md text-2xl uppercase neo-shadow transition-all duration-150 -rotate-2 text-center"
-            onClick={() => { setIsMobileMenuOpen(false); setIsHireMeOpen(true); }}
           >
-            Hire Me
-          </button>
+            Buy Skill
+          </Link>
         </div>
       )}
 
@@ -403,13 +404,13 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-4 z-30 relative mb-1">
-            {/* ── Hire Me ─────────────────────────────────── */}
-            <button 
-              onClick={() => setIsHireMeOpen(true)}
+            {/* ── Buy Skill (Red CTA) ──────────────────────── */}
+            <Link
+              href="/store"
               className="hidden md:block bg-secondary-container text-on-secondary-container border-4 border-on-background px-6 py-2 font-label-mono text-label-mono uppercase neo-shadow neo-shadow-hover transition-all duration-150 rotate-2"
             >
-              Hire Me
-            </button>
+              Buy Skill
+            </Link>
 
             {/* ── Mobile Toggle ────────────────────────────── */}
             <button 
