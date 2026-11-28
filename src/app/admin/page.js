@@ -16,23 +16,35 @@ export default async function AdminPage() {
     .from(enquiriesSchema)
     .orderBy(desc(enquiriesSchema.createdAt))
 
-  const orders = await db
-    .select()
-    .from(ordersSchema)
-    .orderBy(desc(ordersSchema.createdAt))
+  let orders = []
+  try {
+    orders = await db
+      .select()
+      .from(ordersSchema)
+      .orderBy(desc(ordersSchema.createdAt))
+  } catch (err) {
+    console.error('AdminPage orders query failed:', err)
+  }
 
-  const [viewAgg] = await db
-    .select({
-      totalViews: count(),
-      uniqueVisitors: countDistinct(storeViewsSchema.visitorId),
-    })
-    .from(storeViewsSchema)
+  let viewAgg = null
+  let recentStoreViews = []
+  try {
+    const [agg] = await db
+      .select({
+        totalViews: count(),
+        uniqueVisitors: countDistinct(storeViewsSchema.visitorId),
+      })
+      .from(storeViewsSchema)
+    viewAgg = agg
 
-  const recentStoreViews = await db
-    .select()
-    .from(storeViewsSchema)
-    .orderBy(desc(storeViewsSchema.createdAt))
-    .limit(100)
+    recentStoreViews = await db
+      .select()
+      .from(storeViewsSchema)
+      .orderBy(desc(storeViewsSchema.createdAt))
+      .limit(100)
+  } catch (err) {
+    console.error('AdminPage storeViews query failed:', err)
+  }
 
   return (
     <AdminClient
