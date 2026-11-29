@@ -240,7 +240,7 @@ export default async function StorePage() {
             <span className="font-label-mono text-[10px] text-on-surface-variant ml-2 line-through">₹{pricing.basePriceInRupees}</span>
           </span>
           <span className="font-label-mono text-[9px] uppercase text-cobalt">
-            {pricing.spotsRemaining} SPOTS LEFT · {pricing.discountPercent}% OFF
+            {pricing.discountPercent}% OFF · INTRO OFFER
           </span>
         </div>
         <a

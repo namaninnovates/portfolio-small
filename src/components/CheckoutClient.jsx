@@ -389,21 +389,13 @@ export default function CheckoutClient({ product, pricing }) {
 
             {effectivePricing.isPromoActive && (
               <div className="mt-3 pt-2.5 border-t-2 border-dashed border-on-background/25">
-                <div className="flex items-center justify-between font-label-mono text-[10px] uppercase mb-1.5">
+                <div className="flex items-center justify-between font-label-mono text-[10px] uppercase">
                   <span className="text-secondary font-bold">
-                    {effectivePricing.spotsRemaining}/{effectivePricing.promoLimit} SPOTS LEFT
+                    {effectivePricing.discountPercent}% OFF · LIMITED INTRO OFFER
                   </span>
-                  <span className="text-on-surface-variant">
-                    {effectivePricing.paidCount} CLAIMED
+                  <span className="text-on-surface-variant font-bold">
+                    FIRST {effectivePricing.promoLimit} USERS
                   </span>
-                </div>
-                <div className="w-full h-2.5 bg-surface-container-high border-2 border-on-background overflow-hidden">
-                  <div
-                    className="h-full bg-secondary-container transition-all duration-500"
-                    style={{
-                      width: `${Math.min(100, Math.max(4, (effectivePricing.paidCount / effectivePricing.promoLimit) * 100))}%`,
-                    }}
-                  />
                 </div>
               </div>
             )}
