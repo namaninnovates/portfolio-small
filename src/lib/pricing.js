@@ -2,13 +2,13 @@ import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
 import { count, eq } from 'drizzle-orm';
 
-const BASE_PRICE_INR = 999;
+const BASE_PRICE_INR = 665;
 const PROMO_LIMIT = 100;
-const DISCOUNT_PERCENT = 20;
+const DISCOUNT_PERCENT = 25;
 
 /**
  * Computes live store pricing from Neon DB:
- * First 100 paid buyers get 20% off ₹999 (₹799); afterwards reverts to ₹999.
+ * First 100 paid buyers get 25% off ₹665 (net ₹499); afterwards reverts to ₹665.
  */
 export async function getDynamicStorePricing() {
   let paidCount = 0;
@@ -25,7 +25,7 @@ export async function getDynamicStorePricing() {
   const isPromoActive = paidCount < PROMO_LIMIT;
   const spotsRemaining = Math.max(0, PROMO_LIMIT - paidCount);
   const finalPriceInRupees = isPromoActive
-    ? Math.round(BASE_PRICE_INR * (1 - DISCOUNT_PERCENT / 100)) // ₹799
+    ? Math.round(BASE_PRICE_INR * (1 - DISCOUNT_PERCENT / 100)) // ₹499
     : BASE_PRICE_INR;
 
   return {

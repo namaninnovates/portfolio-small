@@ -21,9 +21,9 @@ function loadRazorpayScript() {
 
 export default function CheckoutClient({ product, pricing }) {
   const effectivePricing = pricing || {
-    basePriceInRupees: 999,
-    finalPriceInRupees: 799,
-    discountPercent: 20,
+    basePriceInRupees: 665,
+    finalPriceInRupees: 499,
+    discountPercent: 25,
     promoLimit: 100,
     paidCount: 0,
     spotsRemaining: 100,

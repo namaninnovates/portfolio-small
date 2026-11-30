@@ -11,9 +11,9 @@ import { getDynamicStorePricing } from "@/lib/pricing";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Viral Reels Skill & Vault (20% Intro Offer) | IAMNAMANG",
+  title: "Viral Reels Skill & Vault (25% Intro Offer) | IAMNAMANG",
   description:
-    "1-click skill file + free ElevenLabs MCP + custom SFX + full viral workflow for Claude Code and coding agents. First 100 users get 20% off ₹999.",
+    "1-click skill file + free ElevenLabs MCP + custom SFX + full viral workflow for Claude Code and coding agents. First 100 users get 25% off (₹499).",
 };
 
 export default async function StorePage() {
