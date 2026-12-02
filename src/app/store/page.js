@@ -95,16 +95,16 @@ export default async function StorePage() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div className="bg-primary-container border-4 border-on-background neo-shadow p-4 -rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-on-background leading-none block">
-                    14M+
+                    20M+
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-background/85 block mt-1.5">
-                    REACH IN 48 HRS
+                    COMBINED VIEWS
                   </span>
                 </div>
 
                 <div className="bg-background border-4 border-on-background neo-shadow p-4 rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-secondary leading-none block">
-                    10K+
+                    30K+
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1.5">
                     FOLLOWERS GAINED
@@ -113,10 +113,10 @@ export default async function StorePage() {
 
                 <div className="bg-cobalt text-white border-4 border-on-background neo-shadow p-4 -rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl leading-none block">
-                    75%+
+                    80%
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-white/90 block mt-1.5">
-                    AVG RETENTION
+                    AVG RETENTION RATE
                   </span>
                 </div>
 
