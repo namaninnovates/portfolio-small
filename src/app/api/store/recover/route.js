@@ -1,8 +1,10 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
 import { and, desc, eq } from 'drizzle-orm';
 import { deliverOrderEmailAndRecord, resolveAppOrigin } from '@/lib/orderDelivery';
+import { getRazorpayClient } from '@/lib/razorpay';
 
 export const maxDuration = 60;
 
@@ -77,6 +79,58 @@ export async function POST(req) {
           confirmationUrl: `/store/confirmation?token=${order.downloadToken}`,
         });
       }
+
+      // Fallback: verify directly with Razorpay in case payment succeeded but verify-payment didn't complete
+      try {
+        const rzp = getRazorpayClient();
+        const payment = await rzp.payments.fetch(cleanPaymentId);
+        if (
+          payment &&
+          (payment.status === 'captured' || payment.status === 'authorized') &&
+          payment.order_id
+        ) {
+          const pendingRows = await db
+            .select()
+            .from(orders)
+            .where(
+              and(
+                eq(orders.razorpayOrderId, payment.order_id),
+                eq(orders.customerEmail, cleanEmail)
+              )
+            )
+            .limit(1);
+
+          const pendingOrder = pendingRows[0];
+          if (pendingOrder) {
+            const downloadToken =
+              pendingOrder.downloadToken || crypto.randomBytes(24).toString('hex');
+            const updatedRows = await db
+              .update(orders)
+              .set({
+                status: 'paid',
+                razorpayPaymentId: cleanPaymentId,
+                downloadToken,
+                updatedAt: new Date(),
+              })
+              .where(eq(orders.id, pendingOrder.id))
+              .returning();
+
+            const claimed = updatedRows[0];
+            if (claimed) {
+              const origin = resolveAppOrigin(req);
+              await deliverOrderEmailAndRecord(claimed, origin);
+              return NextResponse.json({
+                success: true,
+                instantRedirect: true,
+                confirmationUrl: `/store/confirmation?token=${claimed.downloadToken}`,
+              });
+            }
+          }
+        }
+      } catch (rzpErr) {
+        console.warn('[recover] Razorpay fallback lookup failed:', rzpErr.message);
+      }
+
       return NextResponse.json(
         { error: 'No paid order matched that Email + Payment ID combination.' },
         { status: 404 }
