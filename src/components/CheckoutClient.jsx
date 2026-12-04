@@ -29,6 +29,52 @@ export default function CheckoutClient({ product, pricing }) {
     spotsRemaining: 100,
     isPromoActive: true,
   };
+  const kits = effectivePricing.kits || [
+    {
+      id: "viral-reels-basic",
+      tier: "BASIC",
+      name: "Basic — Your first paper reel today",
+      basePriceInRupees: 332,
+      activePriceInRupees: 249,
+      badge: "STARTER",
+      features: [
+        "1-Click Setup (Mac & Win) + PDF Guide",
+        "2 Scene Worlds (india, fable) + Base Cast",
+        "6 Fixed Face Presets + Daylight Ink Look",
+        "1 Example Script (nvidia-story) + Demo Film",
+      ],
+    },
+    {
+      id: "viral-reels-intermediate",
+      tier: "INTERMEDIATE",
+      name: "Intermediate — 7 worlds. 30 reels.",
+      basePriceInRupees: 665,
+      activePriceInRupees: 499,
+      badge: "POPULAR",
+      features: [
+        "7 Scene Worlds (India, USA, South, Jungle, Folk, Ramayana, Fable)",
+        "Expressive ElevenLabs Voice Emotion + Audio Tags",
+        "Quality Checks (op sheet, op framing, hook_gaps)",
+        "2 Example Scripts + Slides & Zoom Dissolve",
+      ],
+    },
+    {
+      id: "viral-reels-pro",
+      tier: "PRO",
+      name: "Pro — Full Fable Engine + 1-on-1",
+      basePriceInRupees: 1732,
+      activePriceInRupees: 1299,
+      badge: "FULL ENGINE",
+      features: [
+        "7 Worlds + Animal-Fable Pack (6 Worlds + promo.js)",
+        "Emotion Engine: 21 Presets + Wet Eyes & Tears",
+        "4 Grades + 4 Caption Styles in Anton Font",
+        "5-Part Series Template + One 20-min 1-on-1 Call",
+      ],
+    },
+  ];
+  const [selectedKitId, setSelectedKitId] = useState("viral-reels-intermediate");
+  const selectedKit = kits.find((k) => k.id === selectedKitId) || kits[1] || kits[0];
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [acceptedLicense, setAcceptedLicense] = useState(false);
@@ -106,7 +152,7 @@ export default function CheckoutClient({ product, pricing }) {
       const orderRes = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail, acceptedLicense }),
+        body: JSON.stringify({ email: cleanEmail, acceptedLicense, kitId: selectedKit.id }),
       });
 
       const orderData = await orderRes.json();
@@ -358,75 +404,106 @@ export default function CheckoutClient({ product, pricing }) {
       ) : (
         /* ─── SMALL MINIMAL AESTHETIC SIDE BOX WITH BIG PRICE ── */
         <div className="bg-background border-4 border-on-background neo-shadow p-5 md:p-6 relative">
-          {/* BIG PRICE HERO + FIRST 100 INTRODUCTORY OFFER COUNTER */}
+          {/* 3-TIER KIT SELECTOR */}
+          <div className="grid grid-cols-3 gap-1.5 mb-5 pt-4">
+            {kits.map((kit) => {
+              const isSelected = kit.id === selectedKit.id;
+              const isPopular = kit.id === "viral-reels-intermediate";
+              return (
+                <button
+                  key={kit.id}
+                  type="button"
+                  onClick={() => setSelectedKitId(kit.id)}
+                  className={`relative border-2 border-on-background px-2 pt-3 pb-2 text-left transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-primary-container text-on-background shadow-[2px_2px_0_0_#000] -translate-y-0.5"
+                      : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container"
+                  }`}
+                >
+                  {isPopular && (
+                    <span className="absolute -top-5 left-1/2 -translate-x-1/2 bg-secondary-container text-white border-2 border-on-background px-2 py-0.5 font-display-xl text-[11px] tracking-wider uppercase -rotate-3 shadow-[2px_2px_0_0_#000] whitespace-nowrap z-10">
+                      ★ POPULAR
+                    </span>
+                  )}
+                  <span className="font-label-mono text-[9px] uppercase block leading-none">
+                    {kit.tier}
+                  </span>
+                  <span className="font-headline-md text-lg text-on-background leading-tight block mt-0.5">
+                    ₹{kit.activePriceInRupees}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* BIG PRICE HERO + INTRODUCTORY OFFER STAMP */}
           <div className="border-b-4 border-on-background pb-4 mb-4">
             <div className="flex items-end justify-between gap-2">
               <div>
                 {effectivePricing.isPromoActive && (
                   <span className="font-label-mono text-xs line-through text-on-surface-variant block mb-0.5">
-                    ₹{effectivePricing.basePriceInRupees}
+                    ₹{selectedKit.basePriceInRupees}
                   </span>
                 )}
                 <div className="flex items-start leading-none">
                   <span className="font-headline-md text-3xl text-on-background mt-1 mr-0.5">₹</span>
                   <span className="font-display-xl text-[74px] xl:text-[84px] leading-[0.8] tracking-tighter text-on-background">
-                    {effectivePricing.finalPriceInRupees}
+                    {selectedKit.activePriceInRupees}
                   </span>
                 </div>
               </div>
 
               <div className="text-right pb-1">
-                <span className="bg-primary-container border-2 border-on-background px-2.5 py-1 font-label-mono text-[10px] uppercase inline-block rotate-2 shadow-[2px_2px_0_0_#000]">
-                  {effectivePricing.isPromoActive
-                    ? `INTRO OFFER • ${effectivePricing.discountPercent}% OFF`
-                    : "1-CLICK SETUP"}
-                </span>
-                <span className="font-label-mono text-[10px] text-on-surface-variant block mt-1.5 uppercase">
-                  {effectivePricing.isPromoActive ? `FIRST ${effectivePricing.promoLimit} USERS` : "ONE-TIME"}
-                </span>
+                {selectedKit.badge === "POPULAR" ? (
+                  <span className="bg-secondary-container text-white border-4 border-on-background px-3 py-1 font-display-xl text-xl tracking-wide uppercase inline-block -rotate-3 shadow-[4px_4px_0_0_#000]">
+                    ★ POPULAR
+                  </span>
+                ) : (
+                  <span className="bg-primary-container border-2 border-on-background px-2.5 py-1 font-headline-md text-sm uppercase inline-block rotate-2 shadow-[2px_2px_0_0_#000]">
+                    {selectedKit.badge}
+                  </span>
+                )}
               </div>
             </div>
 
             {effectivePricing.isPromoActive && (
-              <div className="mt-3 pt-2.5 border-t-2 border-dashed border-on-background/25">
-                <div className="flex items-center justify-between font-label-mono text-[10px] uppercase">
-                  <span className="text-secondary font-bold">
-                    {effectivePricing.discountPercent}% OFF · LIMITED INTRO OFFER
+              <div className="mt-4">
+                <div className="border-4 border-secondary-container bg-secondary-container/10 px-3 py-2 -rotate-1 flex items-center justify-between gap-2 shadow-[3px_3px_0_0_#000]">
+                  <span className="font-display-xl text-lg sm:text-xl tracking-wide uppercase text-secondary leading-none">
+                    INTRODUCTORY OFFER
                   </span>
-                  <span className="text-on-surface-variant font-bold">
-                    FIRST {effectivePricing.promoLimit} USERS
+                  <span className="bg-secondary-container text-white px-2 py-0.5 font-label-mono text-[11px] font-bold uppercase shrink-0">
+                    {effectivePricing.discountPercent}% OFF
                   </span>
                 </div>
               </div>
             )}
+
+            {selectedKit.tagline && (
+              <p className="font-body-md text-xs text-on-surface-variant mt-3">
+                {selectedKit.tagline}
+              </p>
+            )}
           </div>
 
-          {/* Minimal Included List */}
+          {/* Dynamic Included List per Selected Kit */}
           <ul className="space-y-2 mb-5 font-body-md text-xs text-on-surface-variant">
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-primary-container border border-on-background shrink-0" />
-              <span>
-                <strong className="text-on-background">Skill File</strong> (Claude / Cursor / Any)
-              </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-[#38bdf8] border border-on-background shrink-0" />
-              <span>
-                <strong className="text-on-background">Free ElevenLabs MCP</strong> + Voice Config
-              </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-[#ff99cc] border border-on-background shrink-0" />
-              <span>
-                <strong className="text-on-background">Custom SFX</strong> + Asset Pack
-              </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-secondary-container border border-on-background shrink-0" />
-              <span>
-                <strong className="text-on-background">Scripting Workflow</strong> (YT &amp; IG)
-              </span>
-            </li>
+            {selectedKit.features.map((feat, idx) => {
+              const dotColors = [
+                "bg-primary-container",
+                "bg-[#38bdf8]",
+                "bg-[#ff99cc]",
+                "bg-secondary-container",
+              ];
+              return (
+                <li key={feat} className="flex items-center gap-2">
+                  <span
+                    className={`w-2 h-2 ${dotColors[idx % dotColors.length]} border border-on-background shrink-0`}
+                  />
+                  <span className="text-on-background font-medium">{feat}</span>
+                </li>
+              );
+            })}
           </ul>
 
           {/* Ultra-Clean 1-Field Checkout */}

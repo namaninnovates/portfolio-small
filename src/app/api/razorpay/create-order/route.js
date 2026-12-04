@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
 import { getRazorpayClient, getProductConfig } from '@/lib/razorpay';
-import { getDynamicStorePricing } from '@/lib/pricing';
+import { getDynamicStorePricing, getKitById } from '@/lib/pricing';
 
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { name, email, phone, acceptedLicense } = body;
+    const { name, email, phone, acceptedLicense, kitId } = body;
 
     if (!acceptedLicense) {
       return NextResponse.json(
@@ -21,7 +21,8 @@ export async function POST(req) {
       return NextResponse.json({ error: 'A valid email address is required.' }, { status: 400 });
     }
     const product = getProductConfig();
-    const pricing = await getDynamicStorePricing();
+    const kit = getKitById(kitId);
+    const pricing = await getDynamicStorePricing(kit.id);
     const razorpay = getRazorpayClient();
 
     // Create an order in Razorpay using server-enforced dynamic pricing
@@ -31,11 +32,12 @@ export async function POST(req) {
       currency: product.currency,
       receipt: receiptId,
       notes: {
-        productId: product.id,
+        productId: kit.id,
+        kitTier: kit.tier,
         customerName: name || '',
         customerEmail: normalizedEmail,
         customerPhone: phone || '',
-        promoApplied: pricing.isPromoActive ? 'FIRST_100_20_OFF' : 'NONE',
+        promoApplied: pricing.isPromoActive ? 'FIRST_100_25_OFF' : 'NONE',
       },
     });
 
@@ -48,7 +50,7 @@ export async function POST(req) {
       customerName: name ? String(name).trim() : null,
       customerEmail: normalizedEmail,
       customerPhone: phone ? String(phone).trim() : null,
-      productId: product.id,
+      productId: kit.id,
     });
 
     const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
@@ -59,7 +61,7 @@ export async function POST(req) {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
       keyId,
-      productName: product.name,
+      productName: `${kit.name} (${kit.tier})`,
       customer: {
         name: name || '',
         email,

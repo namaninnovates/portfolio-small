@@ -95,16 +95,16 @@ export default async function StorePage() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div className="bg-primary-container border-4 border-on-background neo-shadow p-4 -rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-on-background leading-none block">
-                    20M+
+                    50M+
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-background/85 block mt-1.5">
-                    COMBINED VIEWS
+                    VIEWS IN A WEEK
                   </span>
                 </div>
 
                 <div className="bg-background border-4 border-on-background neo-shadow p-4 rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-secondary leading-none block">
-                    30K+
+                    45K+
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1.5">
                     FOLLOWERS GAINED
@@ -193,33 +193,239 @@ export default async function StorePage() {
               </div>
             </section>
 
-            {/* Ultra-Minimal 3-Line Micro FAQ */}
-            <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t-4 border-on-background pt-6">
-              <div className="bg-surface-container-low border-2 border-on-background p-4">
-                <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
-                  ANY CODING AGENT?
-                </h4>
-                <p className="font-body-md text-xs text-on-surface-variant">
-                  Works with Claude Code, Cursor, or Antigravity via standard Markdown + MCP.
-                </p>
+            {/* 3-Tier Kit Comparison Chart */}
+            <section className="mb-14 border-t-4 border-on-background pt-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                  <span className="font-label-mono text-[10px] uppercase text-cobalt block mb-1">
+                    COMPARE TIERS // PICK YOUR ENGINE
+                  </span>
+                  <h3 className="font-display-xl text-3xl sm:text-4xl uppercase tracking-tight text-on-background">
+                    KIT COMPARISON.
+                  </h3>
+                </div>
+                <span className="bg-secondary-container text-white border-2 border-on-background px-2.5 py-1 font-label-mono text-[10px] uppercase shadow-[2px_2px_0_0_#000]">
+                  ONE-TIME PURCHASE
+                </span>
               </div>
 
-              <div className="bg-surface-container-low border-2 border-on-background p-4">
-                <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
-                  NO EDITING SKILL?
-                </h4>
-                <p className="font-body-md text-xs text-on-surface-variant">
-                  Zero timeline scrubbing. Agent scripts hooks, voices via ElevenLabs &amp; drops SFX.
-                </p>
+              <div className="overflow-x-auto border-4 border-on-background neo-shadow bg-background">
+                <table className="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr className="border-b-4 border-on-background bg-surface-container-low font-label-mono text-[11px] uppercase">
+                      <th className="p-3.5 text-on-surface-variant">FEATURE</th>
+                      <th className="p-3.5 border-l-2 border-on-background text-on-background">
+                        BASIC <span className="block font-headline-md text-base">₹249</span>
+                      </th>
+                      <th className="p-3.5 border-l-2 border-on-background bg-primary-container text-on-background">
+                        INTERMEDIATE ★ <span className="block font-headline-md text-base">₹499</span>
+                      </th>
+                      <th className="p-3.5 border-l-2 border-on-background bg-cobalt text-white">
+                        PRO <span className="block font-headline-md text-base">₹1,299</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="font-body-md text-xs divide-y-2 divide-on-background/20">
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Best For</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">Trying it out cheaply</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 font-medium text-on-background">Posting regularly with variety</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">Growing a viral fable channel</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">1-Click Setup (Mac &amp; Win)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ Included</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">✅ Included</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ Included</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">PDF Setup Guide + CLI (<code className="font-label-mono text-[10px]">op</code>)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ Included</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">✅ Included</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ Included</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Claude / Cursor / Antigravity</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ SKILL.md + AGENTS.md</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">✅ SKILL.md + AGENTS.md</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ SKILL.md + AGENTS.md</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Voice + Auto-Captions + Force Align</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ Full pipeline</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">✅ Full pipeline</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ Full pipeline</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Post Copy Generator (<code className="font-label-mono text-[10px]">post.md</code>)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ YT Shorts + IG Reels</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">✅ YT Shorts + IG Reels</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-background">✅ YT Shorts + IG Reels</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Scene Worlds</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">2 (india, fable)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 font-medium text-on-background">7 Worlds</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">7 + 6 Animal-Fable</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Example Scripts</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">1 (nvidia-story)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">2 (nvidia + fable)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">2 + 5-Part Series Template</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Voice Emotion (11Labs)</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">Plain voice</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 font-medium text-on-background">✅ Audio tags + expressive</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">✅ Audio tags + expressive</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Facial Expressions</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">6 fixed presets</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">6 fixed presets</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">21 Emotion Engine + Tears</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Look &amp; Font</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">Daylight + Oswald</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">Daylight + Oswald</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">4 Grades + 4 Styles (Anton)</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Transitions</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">Slides</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">Slides + Zoom dissolve</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">+ Match cut &amp; Paper tear</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Quality Checks &amp; Infographics</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">—</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">op sheet, framing, hook_gaps</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-medium text-on-background">+ promo.js infographics</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-on-background">Setup Support</td>
+                      <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">✅ Email support</td>
+                      <td className="p-3 border-l-2 border-on-background/20 bg-primary-container/20 text-on-background">✅ Email support</td>
+                      <td className="p-3 border-l-2 border-on-background/20 font-bold text-cobalt">✅ 20-min 1-on-1 Call + Email</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Expanded FAQ Section */}
+            <section className="border-t-4 border-on-background pt-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                  <span className="font-label-mono text-[10px] uppercase text-cobalt block mb-1">
+                    GOT QUESTIONS? // EVERYTHING YOU NEED TO KNOW
+                  </span>
+                  <h3 className="font-display-xl text-3xl sm:text-4xl uppercase tracking-tight text-on-background">
+                    FREQUENTLY ASKED.
+                  </h3>
+                </div>
+                <span className="bg-primary-container border-2 border-on-background px-2.5 py-1 font-label-mono text-[10px] uppercase shadow-[2px_2px_0_0_#000]">
+                  8 ANSWERS
+                </span>
               </div>
 
-              <div className="bg-surface-container-low border-2 border-on-background p-4">
-                <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
-                  INSTANT UNLOCK?
-                </h4>
-                <p className="font-body-md text-xs text-on-surface-variant">
-                  Pay ₹{pricing.finalPriceInRupees} via Razorpay and the ZIP link + password reveal right here + email.
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    ANY CODING AGENT?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Works with Claude Code, Cursor, Antigravity, or any agent supporting standard Markdown + MCP.
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    NO EDITING SKILL?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Zero timeline scrubbing. Agent scripts hooks, voices via free ElevenLabs MCP &amp; syncs SFX automatically.
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    WHICH KIT SHOULD I PICK?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Basic (₹199) gives Skill + Guide. Intermediate (₹499, Popular) adds ElevenLabs MCP, SFX &amp; setup scripts. Pro (₹1,199) unlocks full engine source &amp; viral examples.
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    FREE ELEVENLABS MCP?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Yes — wired for the free ElevenLabs MCP tier. No paid ElevenLabs plan is required to start generating.
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    HOW FAST TO BUILD A REEL?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Under 15 minutes end-to-end per 9:16 reel, exported and ready to ship on YouTube Shorts &amp; Instagram Reels.
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    MAC &amp; WINDOWS SUPPORT?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Both! Includes 1-click setup scripts for macOS (<code className="font-label-mono text-[11px]">Setup.command</code>) and Windows (<code className="font-label-mono text-[11px]">Setup.bat</code>).
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    INSTANT UNLOCK &amp; PASSWORD?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Pay via Razorpay and your .ZIP download + email receipt arrive immediately. Your .ZIP password is your checkout email.
+                  </p>
+                </div>
+
+                <div className="bg-surface-container-low border-2 border-on-background p-4">
+                  <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
+                    LOST MY LINK OR EMAIL?
+                  </h4>
+                  <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                    Click <strong className="text-on-background">Already bought? Recover .zip</strong> in the checkout card with your email (and optional Razorpay Payment ID) anytime.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Terms, Conditions & Disclaimers */}
+            <section className="mt-8 border-t-4 border-on-background pt-6">
+              <div className="bg-surface-container-low border-2 border-on-background p-4 sm:p-5 space-y-2.5">
+                <span className="font-label-mono text-[10px] uppercase text-cobalt block">
+                  TERMS, CONDITIONS &amp; DISCLAIMERS
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-body-md text-[11px] leading-relaxed text-on-surface-variant">
+                  <p>
+                    <strong className="text-on-background">1. Personal &amp; Client Use License:</strong> Single-user license for your own content creation and client projects. You may not resell, share, leak, or redistribute the kit files, skills, or assets.
+                  </p>
+                  <p>
+                    <strong className="text-on-background">2. Digital Delivery &amp; Refunds:</strong> Instant password-protected .ZIP delivery (password = checkout email). Due to the digital nature of this product, all sales are final and non-refundable.
+                  </p>
+                  <p>
+                    <strong className="text-on-background">3. Results Disclaimer:</strong> Metrics shown (50M+ views, 45K+ followers, 80% retention) are real results from our own campaigns. Individual reach and earnings depend on your niche, consistency, and execution.
+                  </p>
+                  <p>
+                    <strong className="text-on-background">4. Third-Party Tools:</strong> Compatible with coding agents (Claude Code, Cursor, Antigravity) and ElevenLabs MCP. Third-party APIs or free-tier limits are subject to their respective providers.
+                  </p>
+                </div>
               </div>
             </section>
           </div>
