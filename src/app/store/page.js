@@ -70,7 +70,7 @@ export default async function StorePage() {
               </p>
 
               {/* Mobile-only Tier Selector & Checkout right below Hero */}
-              <div className="lg:hidden mt-6 mb-4">
+              <div id="mobile-checkout-section" className="lg:hidden mt-6 mb-4 scroll-mt-24">
                 <CheckoutClient product={product} pricing={pricing} />
               </div>
             </section>
@@ -432,26 +432,6 @@ export default async function StorePage() {
             <AgentWorkflowTerminal />
           </div>
         </div>
-      </div>
-
-      {/* ── Sticky Mobile Buy Bar (hidden on lg+) ──────────────── */}
-      <div className="fixed bottom-0 inset-x-0 z-50 lg:hidden border-t-4 border-on-background bg-background flex items-center justify-between gap-3 px-4 py-3 shadow-[0_-4px_0_0_#000]">
-        <div className="flex flex-col leading-tight">
-          <span className="font-display-xl text-2xl text-on-background leading-none">
-            ₹{pricing.finalPriceInRupees}
-            <span className="font-label-mono text-[10px] text-on-surface-variant ml-2 line-through">₹{pricing.basePriceInRupees}</span>
-          </span>
-          <span className="font-label-mono text-[9px] uppercase text-cobalt">
-            {pricing.discountPercent}% OFF · INTRO OFFER
-          </span>
-        </div>
-        <a
-          href="#checkout-section"
-          className="bg-primary-container text-on-background border-4 border-on-background px-5 py-2.5 font-headline-md text-lg uppercase neo-shadow flex items-center gap-1.5 shrink-0"
-        >
-          UNLOCK NOW
-          <span className="material-symbols-outlined text-base">arrow_downward</span>
-        </a>
       </div>
 
       {/* Bottom padding so sticky bar doesn't cover content */}
