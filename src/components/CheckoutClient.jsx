@@ -282,31 +282,6 @@ export default function CheckoutClient({ product, pricing }) {
 
   return (
     <aside id="checkout-section" className="scroll-mt-28 w-full space-y-3">
-      {/* Saved Session Banner (protects against browser Back / Forward navigation) */}
-      {savedOrder && !confirmationUrl && (
-        <div className="bg-primary-container border-4 border-on-background neo-shadow p-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="font-label-mono text-[9px] uppercase text-on-background block">
-              ALREADY PURCHASED
-            </span>
-            <Link
-              href={savedOrder.confirmationUrl}
-              className="font-headline-md text-base uppercase text-on-background hover:text-cobalt underline truncate block"
-            >
-              OPEN YOUR .ZIP VAULT →
-            </Link>
-          </div>
-          <button
-            type="button"
-            onClick={dismissSavedOrder}
-            title="Dismiss"
-            className="w-6 h-6 shrink-0 bg-background border-2 border-on-background flex items-center justify-center font-label-mono text-xs cursor-pointer hover:bg-error hover:text-white"
-          >
-            ×
-          </button>
-        </div>
-      )}
-
       {confirmationUrl ? (
         /* Fallback state while router navigates to /store/confirmation */
         <div className="bg-background border-4 border-on-background neo-shadow p-5 space-y-4">
@@ -612,6 +587,31 @@ export default function CheckoutClient({ product, pricing }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Saved Session Banner (below tier selection / checkout card) */}
+      {savedOrder && !confirmationUrl && (
+        <div className="bg-primary-container border-4 border-on-background neo-shadow p-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="font-label-mono text-[9px] uppercase text-on-background block">
+              ALREADY PURCHASED
+            </span>
+            <Link
+              href={savedOrder.confirmationUrl}
+              className="font-headline-md text-base uppercase text-on-background hover:text-cobalt underline truncate block"
+            >
+              OPEN YOUR .ZIP VAULT →
+            </Link>
+          </div>
+          <button
+            type="button"
+            onClick={dismissSavedOrder}
+            title="Dismiss"
+            className="w-6 h-6 shrink-0 bg-background border-2 border-on-background flex items-center justify-center font-label-mono text-xs cursor-pointer hover:bg-error hover:text-white"
+          >
+            ×
+          </button>
         </div>
       )}
     </aside>

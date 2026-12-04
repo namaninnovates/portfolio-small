@@ -82,10 +82,41 @@ const ReelVideo = memo(function ReelVideo({ id, src, registerVideo }) {
 export default function ViralReelsShowcase() {
   const [activeAudioId, setActiveAudioId] = useState(null);
   const videoRefs = useRef({});
+  const carouselRef = useRef(null);
+  const isPausedRef = useRef(false);
 
   const registerVideo = useCallback((id, el) => {
     videoRefs.current[id] = el;
   }, []);
+
+  // Continuous horizontal auto-scroll on mobile carousel
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+
+    let rafId = null;
+    let lastTime = 0;
+    const SPEED_PX_PER_SEC = 34;
+
+    const step = (time) => {
+      if (!lastTime) lastTime = time;
+      const dt = (time - lastTime) / 1000;
+      lastTime = time;
+
+      if (!isPausedRef.current && !activeAudioId && el.scrollWidth > el.clientWidth) {
+        el.scrollLeft += SPEED_PX_PER_SEC * dt;
+        if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) {
+          el.scrollLeft = 0;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [activeAudioId]);
 
   const toggleAudio = (id) => {
     Object.values(videoRefs.current).forEach((el) => {
@@ -124,8 +155,13 @@ export default function ViralReelsShowcase() {
           </div>
         </div>
 
-        {/* 5-Video Horizontal Row (No Stack, Smooth Horizontal Slide-In) */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-3.5 py-2 sm:py-4">
+        {/* 5-Video Horizontal Carousel on Mobile, 5-Col Row on Desktop */}
+        <div
+          ref={carouselRef}
+          onTouchStart={() => { isPausedRef.current = true; }}
+          onTouchEnd={() => { setTimeout(() => { isPausedRef.current = false; }, 1500); }}
+          className="flex sm:grid sm:grid-cols-5 gap-3 sm:gap-3.5 py-2 sm:py-4 overflow-x-auto sm:overflow-visible [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        >
           {ALL_REELS.map((reel, idx) => {
             const isUnmuted = activeAudioId === reel.id;
             return (
@@ -135,9 +171,9 @@ export default function ViralReelsShowcase() {
                 style={{
                   animation: `reelSlideIn 450ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * 70}ms both`,
                 }}
-                className={`relative aspect-[9/16] w-full border-[3px] border-on-background bg-on-background neo-shadow select-none transition-transform duration-150 ${
-                  idx === 4 ? "col-span-2 sm:col-span-1 max-w-[160px] sm:max-w-none mx-auto" : ""
-                } ${isUnmuted ? "ring-4 ring-primary-container -translate-y-1.5 scale-[1.03] z-20" : ""}`}
+                className={`relative aspect-[9/16] w-[155px] sm:w-full shrink-0 snap-start border-[3px] border-on-background bg-on-background neo-shadow select-none transition-transform duration-150 ${
+                  isUnmuted ? "ring-4 ring-primary-container -translate-y-1.5 scale-[1.03] z-20" : ""
+                }`}
               >
                 <ReelVideo
                   id={reel.id}

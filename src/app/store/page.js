@@ -69,15 +69,9 @@ export default async function StorePage() {
                 for coding agents. Plug in ElevenLabs MCP, generate 1M+ view edits, and earn on YouTube &amp; Instagram.
               </p>
 
-              {/* Mobile-only jump button */}
-              <div className="lg:hidden mb-6">
-                <a
-                  href="#checkout-section"
-                  className="bg-primary-container text-on-background border-4 border-on-background px-6 py-3 font-headline-md text-xl uppercase neo-shadow inline-flex items-center gap-2"
-                >
-                  GET THE VAULT — ₹{pricing.finalPriceInRupees}
-                  <span className="material-symbols-outlined text-xl">south</span>
-                </a>
+              {/* Mobile-only Tier Selector & Checkout right below Hero */}
+              <div className="lg:hidden mt-6 mb-4">
+                <CheckoutClient product={product} pricing={pricing} />
               </div>
             </section>
 
@@ -209,23 +203,23 @@ export default async function StorePage() {
                 </span>
               </div>
 
-              <div className="overflow-x-auto border-4 border-on-background neo-shadow bg-background">
-                <table className="w-full text-left border-collapse min-w-[540px]">
+              <div className="border-4 border-on-background neo-shadow bg-background">
+                <table className="w-full text-left border-collapse table-fixed sm:table-auto">
                   <thead>
-                    <tr className="border-b-4 border-on-background bg-surface-container-low font-label-mono text-[11px] uppercase">
-                      <th className="p-3.5 text-on-surface-variant">FEATURE</th>
-                      <th className="p-3.5 border-l-2 border-on-background text-on-background">
-                        BASIC <span className="block font-headline-md text-base">₹249</span>
+                    <tr className="border-b-4 border-on-background bg-surface-container-low font-label-mono text-[9px] sm:text-[11px] uppercase">
+                      <th className="p-2 sm:p-3.5 text-on-surface-variant w-[28%] sm:w-auto">FEATURE</th>
+                      <th className="p-2 sm:p-3.5 border-l-2 border-on-background text-on-background">
+                        BASIC <span className="block font-headline-md text-sm sm:text-base">₹249</span>
                       </th>
-                      <th className="p-3.5 border-l-2 border-on-background bg-primary-container text-on-background">
-                        INTERMEDIATE ★ <span className="block font-headline-md text-base">₹499</span>
+                      <th className="p-2 sm:p-3.5 border-l-2 border-on-background bg-primary-container text-on-background">
+                        INTER ★ <span className="block font-headline-md text-sm sm:text-base">₹499</span>
                       </th>
-                      <th className="p-3.5 border-l-2 border-on-background bg-cobalt text-white">
-                        PRO <span className="block font-headline-md text-base">₹1,299</span>
+                      <th className="p-2 sm:p-3.5 border-l-2 border-on-background bg-cobalt text-white">
+                        PRO <span className="block font-headline-md text-sm sm:text-base">₹1,299</span>
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="font-body-md text-xs divide-y-2 divide-on-background/20">
+                  <tbody className="font-body-md text-[10px] sm:text-xs divide-y-2 divide-on-background/20 break-words">
                     <tr>
                       <td className="p-3 font-bold text-on-background">Best For</td>
                       <td className="p-3 border-l-2 border-on-background/20 text-on-surface-variant">Trying it out cheaply</td>
@@ -432,7 +426,9 @@ export default async function StorePage() {
 
           {/* RIGHT COLUMN: CONSTANT PRICE BOX + WORKFLOW TERMINAL BELOW IT (4 COLS) */}
           <div id="checkout-section" className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <CheckoutClient product={product} pricing={pricing} />
+            <div className="hidden lg:block">
+              <CheckoutClient product={product} pricing={pricing} />
+            </div>
             <AgentWorkflowTerminal />
           </div>
         </div>
