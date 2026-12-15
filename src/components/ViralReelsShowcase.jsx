@@ -17,15 +17,15 @@ const ALL_REELS = [
     accent: "bg-primary-container text-on-background",
   },
   {
-    id: "oggy-1",
-    title: "Oggy",
-    videoUrl: "https://pub-29dd5871a0e141ccb0aa09cd412eff3a.r2.dev/store/oggy-1.mp4?v=3",
+    id: "bhediya",
+    title: "Bhediya",
+    videoUrl: "https://pub-29dd5871a0e141ccb0aa09cd412eff3a.r2.dev/store/bhediya.mp4?v=3",
     accent: "bg-cobalt text-white",
   },
   {
-    id: "masao-shinchan",
-    title: "Masao",
-    videoUrl: "https://pub-29dd5871a0e141ccb0aa09cd412eff3a.r2.dev/store/masao-shinchan.mp4?v=3",
+    id: "rcb",
+    title: "RCB",
+    videoUrl: "https://pub-29dd5871a0e141ccb0aa09cd412eff3a.r2.dev/store/rcb.mp4?v=3",
     accent: "bg-primary-container text-on-background",
   },
   {

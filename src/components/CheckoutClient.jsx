@@ -78,7 +78,9 @@ export default function CheckoutClient({ product, pricing }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [acceptedLicense, setAcceptedLicense] = useState(false);
+  const [acceptedNotes, setAcceptedNotes] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [confirmationUrl, setConfirmationUrl] = useState(null);
@@ -138,6 +140,11 @@ export default function CheckoutClient({ product, pricing }) {
 
     if (!acceptedLicense) {
       setError("Please tick the box confirming you will not resell or redistribute these files.");
+      return;
+    }
+
+    if (!acceptedNotes) {
+      setError("Please tick the box confirming you have read the Important Notes section.");
       return;
     }
 
@@ -556,6 +563,63 @@ export default function CheckoutClient({ product, pricing }) {
                     <strong className="text-on-background">3. Digital Delivery:</strong> Instant
                     password-protected .zip delivery (password = your checkout email). Due to the
                     digital nature of the product, all sales are final and non-refundable.
+                  </p>
+                </div>
+              )}
+
+              <label className="flex items-start gap-2.5 bg-surface-container-low border-2 border-on-background p-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedNotes}
+                  onChange={(e) => setAcceptedNotes(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 shrink-0 border-2 border-on-background text-cobalt focus:ring-0 cursor-pointer"
+                />
+                <span className="font-body-md text-[11px] leading-snug text-on-surface-variant">
+                  I have read the{" "}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShowNotes((prev) => !prev);
+                    }}
+                    className="font-bold text-cobalt underline underline-offset-2 hover:text-on-background cursor-pointer"
+                  >
+                    Important Notes
+                  </button>{" "}
+                  (copyright policy, cloud sessions &amp; ElevenLabs MCP).
+                </span>
+              </label>
+
+              {showNotes && (
+                <div className="bg-surface-container-lowest border-2 border-on-background p-3 font-body-md text-[11px] leading-relaxed text-on-surface-variant space-y-1.5">
+                  <div className="flex items-center justify-between font-label-mono text-[10px] font-bold text-on-background uppercase border-b border-on-background/20 pb-1">
+                    <span>Important Notes</span>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotes(false)}
+                      className="text-cobalt hover:text-on-background cursor-pointer"
+                    >
+                      CLOSE
+                    </button>
+                  </div>
+                  <p>
+                    <strong className="text-on-background">1. Copyright Policy:</strong>{" "}
+                    Copyrighted / third-party IP characters (like cartoons) cannot be created or
+                    included in the kit. Original &amp; public-domain fable characters are fully
+                    supported.
+                  </p>
+                  <p>
+                    <strong className="text-on-background">2. Cloud Sessions:</strong> If you
+                    don&apos;t have a laptop or desktop, you will need a{" "}
+                    <strong className="text-on-background">Codex</strong> or{" "}
+                    <strong className="text-on-background">Claude Code</strong> subscription for
+                    cloud sessions on mobile.
+                  </p>
+                  <p>
+                    <strong className="text-on-background">3. ElevenLabs MCP:</strong> You will
+                    need <strong className="text-on-background">ElevenLabs MCP</strong> (free tier
+                    works to start) for voiceover generation.
                   </p>
                 </div>
               )}

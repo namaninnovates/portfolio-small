@@ -128,6 +128,50 @@ export default async function StorePage() {
             {/* 3-Video Cascade Card (Opens on Scroll) */}
             <ViralReelsShowcase />
 
+            {/* Important Notes Block */}
+            <section id="important-notes" className="mb-12 scroll-mt-24">
+              <div className="bg-primary-container/25 border-4 border-on-background neo-shadow p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-on-background">
+                  <span className="font-headline-md text-base sm:text-lg uppercase text-on-background flex items-center gap-2">
+                    <span className="material-symbols-outlined text-secondary text-xl">gavel</span>
+                    IMPORTANT NOTES — READ BEFORE BUYING
+                  </span>
+                  <span className="bg-secondary-container text-white border-2 border-on-background px-2.5 py-0.5 font-label-mono text-[10px] uppercase shadow-[2px_2px_0_0_#000]">
+                    REQUIRED
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  <div className="bg-background border-2 border-on-background p-4">
+                    <span className="inline-block bg-secondary-container text-white font-label-mono text-[10px] uppercase px-2 py-0.5 mb-2">
+                      01 · COPYRIGHT POLICY
+                    </span>
+                    <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                      Copyrighted / third-party IP characters (like cartoons) cannot be created or included in the kit. Original &amp; public-domain fable characters are fully supported.
+                    </p>
+                  </div>
+
+                  <div className="bg-background border-2 border-on-background p-4">
+                    <span className="inline-block bg-cobalt text-white font-label-mono text-[10px] uppercase px-2 py-0.5 mb-2">
+                      02 · CLOUD SESSIONS
+                    </span>
+                    <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                      If you don&apos;t have a laptop or desktop, you will need a <strong className="text-on-background">Codex</strong> or <strong className="text-on-background">Claude Code</strong> subscription for cloud sessions on mobile.
+                    </p>
+                  </div>
+
+                  <div className="bg-background border-2 border-on-background p-4">
+                    <span className="inline-block bg-primary-container text-on-background border border-on-background font-label-mono text-[10px] uppercase px-2 py-0.5 mb-2">
+                      03 · ELEVENLABS MCP
+                    </span>
+                    <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
+                      You will need <strong className="text-on-background">ElevenLabs MCP</strong> (free tier works to start) for voiceover generation.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
             {/* BIG 1-CLICK SETUP SECTION */}
             <section className="mb-14">
               <div className="mb-8">
@@ -349,7 +393,7 @@ export default async function StorePage() {
                     WHICH KIT SHOULD I PICK?
                   </h4>
                   <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                    Basic (₹199) gives Skill + Guide. Intermediate (₹499, Popular) adds ElevenLabs MCP, SFX &amp; setup scripts. Pro (₹1,199) unlocks full engine source &amp; viral examples.
+                    Basic (₹249) gives Skill + Guide. Intermediate (₹499, Popular) adds 7 Worlds, ElevenLabs Voice Emotion &amp; Quality Checks. Pro (₹1,299) unlocks the Animal-Fable Pack, Emotion Engine &amp; 1-on-1 setup call.
                   </p>
                 </div>
 
@@ -373,10 +417,10 @@ export default async function StorePage() {
 
                 <div className="bg-surface-container-low border-2 border-on-background p-4">
                   <h4 className="font-headline-md text-base uppercase text-on-background mb-1">
-                    MAC &amp; WINDOWS SUPPORT?
+                    MAC, WINDOWS &amp; MOBILE?
                   </h4>
                   <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                    Both! Includes 1-click setup scripts for macOS (<code className="font-label-mono text-[11px]">Setup.command</code>) and Windows (<code className="font-label-mono text-[11px]">Setup.bat</code>).
+                    Desktop includes 1-click setup for macOS (<code className="font-label-mono text-[11px]">Setup.command</code>) and Windows (<code className="font-label-mono text-[11px]">Setup.bat</code>). If you don&apos;t have a laptop/desktop and use mobile, you&apos;ll need a <strong className="text-on-background">Codex</strong> or <strong className="text-on-background">Claude Code</strong> subscription for cloud sessions.
                   </p>
                 </div>
 
