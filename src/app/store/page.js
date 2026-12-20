@@ -97,22 +97,22 @@ export default async function StorePage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
                 <div className="bg-primary-container border-4 border-on-background neo-shadow p-4 -rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-on-background leading-none block">
-                    50M+
+                    200M+
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-background/85 block mt-1.5">
-                    VIEWS IN A WEEK
+                    VIEWS IN 3 WEEKS
                   </span>
                 </div>
 
                 <div className="bg-background border-4 border-on-background neo-shadow p-4 rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-secondary leading-none block">
-                    45K+
+                    180K+
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1.5">
-                    FOLLOWERS GAINED
+                    COMBINED FOLLOWERS + SUBS
                   </span>
                 </div>
 
@@ -127,7 +127,7 @@ export default async function StorePage() {
 
                 <div className="bg-background border-4 border-on-background neo-shadow p-4 rotate-1 hover:rotate-0 transition-transform">
                   <span className="font-display-xl text-4xl sm:text-5xl text-on-background leading-none block">
-                    &lt;15M
+                    &lt;20<span className="text-2xl"> MIN</span>
                   </span>
                   <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1.5">
                     BUILD TIME / REEL
@@ -422,7 +422,7 @@ export default async function StorePage() {
                     HOW FAST TO BUILD A REEL?
                   </h4>
                   <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                    Under 15 minutes end-to-end per 9:16 reel, exported and ready to ship on YouTube Shorts &amp; Instagram Reels.
+                    Under 20 minutes end-to-end per 9:16 reel, exported and ready to ship on YouTube Shorts &amp; Instagram Reels.
                   </p>
                 </div>
 
@@ -469,7 +469,7 @@ export default async function StorePage() {
                     <strong className="text-on-background">2. Digital Delivery &amp; Refunds:</strong> Instant password-protected .ZIP delivery (password = checkout email). Due to the digital nature of this product, all sales are final and non-refundable.
                   </p>
                   <p>
-                    <strong className="text-on-background">3. Results Disclaimer:</strong> Metrics shown (50M+ views, 45K+ followers, 80% retention) are real results from our own campaigns. Individual reach and earnings depend on your niche, consistency, and execution.
+                    <strong className="text-on-background">3. Results Disclaimer:</strong> Metrics shown (200M+ views in 3 weeks, 180K+ combined followers and subscribers, 80% retention) are real results from our own campaigns. Individual reach and earnings depend on your niche, consistency, and execution.
                   </p>
                   <p>
                     <strong className="text-on-background">4. Third-Party Tools:</strong> Compatible with coding agents (Claude Code, Cursor, Antigravity) and ElevenLabs MCP. Third-party APIs or free-tier limits are subject to their respective providers.

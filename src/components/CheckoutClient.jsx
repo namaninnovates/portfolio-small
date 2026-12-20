@@ -419,7 +419,7 @@ export default function CheckoutClient({ product }) {
                       CODE {promo.code}
                     </span>
                     <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1">
-                      {promo.usesRemaining} of {promo.maxUses} uses left
+                      Limited offer
                     </span>
                   </span>
                   <span className="bg-secondary-container text-white px-2 py-0.5 font-label-mono text-[11px] font-bold uppercase shrink-0">

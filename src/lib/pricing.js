@@ -73,21 +73,22 @@ function applyDiscount(priceInRupees) {
 }
 
 /**
- * Live promo status. If usage can't be read, the promo is treated as unavailable
+ * Live promo status, sent to the browser. Never include usage numbers here:
+ * how many people have bought is private to the admin page. If usage can't be read, the promo is treated as unavailable
  * so the store never advertises a discount that checkout can't honour.
  */
 async function getPromoStatus() {
-  let usesRemaining = 0;
+  let isActive = false;
   try {
     const [row] = await db
       .select({ value: count() })
       .from(orders)
       .where(and(eq(orders.status, 'paid'), eq(orders.promoCode, PROMO.code)));
-    usesRemaining = Math.max(0, PROMO.maxUses - Number(row?.value || 0));
+    isActive = Number(row?.value || 0) < PROMO.maxUses;
   } catch (err) {
     console.error('[pricing] Could not read promo usage, disabling promo:', err.message);
   }
-  return { ...PROMO, usesRemaining, isActive: usesRemaining > 0 };
+  return { code: PROMO.code, discountPercent: PROMO.discountPercent, isActive };
 }
 
 /**

@@ -13,7 +13,7 @@ export default function OfferBar() {
   const messages = [
     `${promo.discountPercent}% off all kits`,
     `Use code ${promo.code}`,
-    `${promo.usesRemaining} of ${promo.maxUses} uses left`,
+    "Limited offer",
   ];
 
   return (

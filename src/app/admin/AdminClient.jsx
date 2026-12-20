@@ -10,6 +10,7 @@ export default function AdminClient({
   initialWorks,
   initialEnquiries = [],
   initialOrders = [],
+  promo,
   initialStoreViews = [],
   storeViewStats = { totalViews: 0, uniqueVisitors: 0 },
 }) {
@@ -287,6 +288,7 @@ export default function AdminClient({
   }
 
   const paidOrders = ordersList.filter((o) => o.status === 'paid')
+  const promoUses = paidOrders.filter((o) => o.promoCode === promo.code).length
   const totalRevenue = paidOrders.reduce((acc, o) => acc + Math.round((o.amount || 0) / 100), 0)
   const emailsSentCount = paidOrders.filter(
     (o) => o.emailStatus === 'sent' || o.emailStatus === 'sent_link_only'
@@ -690,8 +692,8 @@ export default function AdminClient({
             </>
           ) : activeTab === 'orders' ? (
             <div className="space-y-6">
-              {/* Top 4 Store Analytics Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Store Analytics Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 <div className="bg-background border-4 border-on-background neo-shadow p-4">
                   <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
                     STORE PAGE VIEWS
@@ -737,6 +739,18 @@ export default function AdminClient({
                   </span>
                   <span className="font-label-mono text-[10px] text-on-surface-variant mt-1 block">
                     out of {paidOrders.length} paid orders
+                  </span>
+                </div>
+
+                <div className="bg-background border-4 border-on-background neo-shadow p-4">
+                  <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
+                    {promo.code} USED
+                  </span>
+                  <span className="font-display-xl text-4xl text-cobalt leading-none block">
+                    {promoUses}
+                  </span>
+                  <span className="font-label-mono text-[10px] text-on-surface-variant mt-1 block">
+                    of {promo.maxUses} paid uses
                   </span>
                 </div>
               </div>
@@ -808,6 +822,11 @@ export default function AdminClient({
                                 <span className={`text-[10px] font-label-mono uppercase px-2 py-0.5 border-2 ${mailBadge.cls}`}>
                                   {mailBadge.label}
                                 </span>
+                                {order.promoCode && (
+                                  <span className="text-[10px] font-label-mono uppercase px-2 py-0.5 border-2 bg-cobalt text-white border-on-background">
+                                    {order.promoCode}
+                                  </span>
+                                )}
                               </div>
                               <a href={`mailto:${order.customerEmail}`} className="font-body-md text-cobalt hover:underline block text-sm">
                                 {order.customerEmail}

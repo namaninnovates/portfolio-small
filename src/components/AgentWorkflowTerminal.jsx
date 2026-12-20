@@ -12,7 +12,7 @@ const PIPELINE_LOGS = [
   { step: "01", text: "Loaded viral-reels.skill.md + hooks", tag: "SKILL" },
   { step: "02", text: "Free ElevenLabs MCP → voice generated", tag: "FREE MCP" },
   { step: "03", text: "Synced custom SFX + beat transitions", tag: "SFX" },
-  { step: "04", text: "9:16 reel ready in < 15 mins", tag: "READY" },
+  { step: "04", text: "9:16 reel ready in < 20 mins", tag: "READY" },
 ];
 
 export default function AgentWorkflowTerminal() {
@@ -103,7 +103,7 @@ export default function AgentWorkflowTerminal() {
         {/* Footer */}
         <div className="pt-2 border-t border-background/15 flex items-center justify-between text-[9px] text-background/60 uppercase">
           <span>FREE 11LABS MCP</span>
-          <span className="text-primary-container">&lt; 15 MINS / REEL</span>
+          <span className="text-primary-container">&lt; 20 MINS / REEL</span>
         </div>
       </div>
     </div>
