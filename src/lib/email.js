@@ -57,7 +57,8 @@ export async function sendOrderConfirmationEmail({
     const greeting = customerName ? `Hello ${customerName},` : 'Hello,';
     const shouldAttachZip = Buffer.isBuffer(zipBuffer) && zipBuffer.length <= MAX_ATTACHMENT_BYTES;
 
-    const html = `
+    // Wording depends on whether this particular send carries the ZIP.
+    const buildHtml = (isZipAttached) => `
 <!DOCTYPE html>
 <html>
 <head>
@@ -86,7 +87,7 @@ export async function sendOrderConfirmationEmail({
     <p>This is your official payment receipt from <strong>IAMNAMANG</strong> for <strong>${productName}</strong> (₹${amountInRupees}). You will also receive a separate payment receipt directly from Razorpay.</p>
 
     ${
-      shouldAttachZip
+      isZipAttached
         ? `<p><strong>Your password-protected file (<code>${zipFilename}</code>) is attached directly to this email</strong>, and you can also download it anytime below:</p>`
         : `<p>Download your password-protected ZIP file anytime using the button below:</p>`
     }
@@ -148,7 +149,7 @@ export async function sendOrderConfirmationEmail({
       from: `"IAMNAMANG" <${fromEmail}>`,
       to,
       subject: `Payment Receipt & Your Protected ZIP (${zipFilename || productName})`,
-      html,
+      html: buildHtml(shouldAttachZip),
       ...(shouldAttachZip
         ? {
             attachments: [
@@ -170,7 +171,10 @@ export async function sendOrderConfirmationEmail({
       if (shouldAttachZip) {
         console.warn('[EMAIL] Send with ZIP attachment failed, retrying with download link only:', attachErr.message);
         const { attachments: _ignored, ...fallbackOptions } = mailOptions;
-        const fallbackInfo = await transporter.sendMail(fallbackOptions);
+        const fallbackInfo = await transporter.sendMail({
+          ...fallbackOptions,
+          html: buildHtml(false),
+        });
         console.log('[EMAIL] Fallback receipt (link only) sent:', fallbackInfo.messageId);
         return { success: true, messageId: fallbackInfo.messageId, attachedZip: false };
       }

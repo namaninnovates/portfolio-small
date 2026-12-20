@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getProductConfig } from '@/lib/razorpay';
+import { STORE_KITS } from '@/lib/pricing';
 import { createProtectedZipBuffer, getZipFilenameForEmail } from '@/lib/zipVault';
 import { sendOrderConfirmationEmail } from '@/lib/email';
 
@@ -31,6 +32,9 @@ export function resolveAppOrigin(req) {
  */
 export async function deliverOrderEmailAndRecord(order, origin = resolveAppOrigin()) {
   const product = getProductConfig();
+  // Orders from before the three kits existed have no matching kit.
+  const kit = STORE_KITS.find((k) => k.id === order.productId);
+  const productName = kit ? `${product.name} - ${kit.tier} KIT` : product.name;
   const persistentDownloadUrl = `${origin}/api/download?token=${order.downloadToken}`;
   const confirmationUrl = `${origin}/store/confirmation?token=${order.downloadToken}`;
   const zipFilename = getZipFilenameForEmail(order.customerEmail);
@@ -54,7 +58,7 @@ export async function deliverOrderEmailAndRecord(order, origin = resolveAppOrigi
       zipPassword,
       zipBuffer,
       zipFilename,
-      productName: product.name,
+      productName,
       amountInRupees: Math.round(order.amount / 100),
     });
 
