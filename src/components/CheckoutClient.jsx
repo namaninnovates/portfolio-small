@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { formatRupees, useStorePricing } from "@/components/StorePricing";
 
 const SAVED_ACCESS_KEY = "iamnamang_vault_access";
 
@@ -19,60 +20,11 @@ function loadRazorpayScript() {
   });
 }
 
-export default function CheckoutClient({ product, pricing }) {
-  const effectivePricing = pricing || {
-    basePriceInRupees: 665,
-    finalPriceInRupees: 499,
-    discountPercent: 25,
-    promoLimit: 100,
-    paidCount: 0,
-    spotsRemaining: 100,
-    isPromoActive: true,
-  };
-  const kits = effectivePricing.kits || [
-    {
-      id: "viral-reels-basic",
-      tier: "BASIC",
-      name: "Basic — Your first paper reel today",
-      basePriceInRupees: 332,
-      activePriceInRupees: 249,
-      badge: "STARTER",
-      features: [
-        "1-Click Setup (Mac & Win) + PDF Guide",
-        "2 Scene Worlds (india, fable) + Base Cast",
-        "6 Fixed Face Presets + Daylight Ink Look",
-        "1 Example Script (nvidia-story) + Demo Film",
-      ],
-    },
-    {
-      id: "viral-reels-intermediate",
-      tier: "INTERMEDIATE",
-      name: "Intermediate — 7 worlds. 30 reels.",
-      basePriceInRupees: 665,
-      activePriceInRupees: 499,
-      badge: "POPULAR",
-      features: [
-        "7 Scene Worlds (India, USA, South, Jungle, Folk, Ramayana, Fable)",
-        "Expressive ElevenLabs Voice Emotion + Audio Tags",
-        "Quality Checks (op sheet, op framing, hook_gaps)",
-        "2 Example Scripts + Slides & Zoom Dissolve",
-      ],
-    },
-    {
-      id: "viral-reels-pro",
-      tier: "PRO",
-      name: "Pro — Full Fable Engine + 1-on-1",
-      basePriceInRupees: 1732,
-      activePriceInRupees: 1299,
-      badge: "FULL ENGINE",
-      features: [
-        "7 Worlds + Animal-Fable Pack (6 Worlds + promo.js)",
-        "Emotion Engine: 21 Presets + Wet Eyes & Tears",
-        "4 Grades + 4 Caption Styles in Anton Font",
-        "5-Part Series Template + One 20-min 1-on-1 Call",
-      ],
-    },
-  ];
+export default function CheckoutClient({ product }) {
+  const { kits, promo, isPromoApplied, applyPromo, removePromo, expirePromo, priceOf } =
+    useStorePricing();
+  const [promoInput, setPromoInput] = useState("");
+  const [promoError, setPromoError] = useState("");
   const [selectedKitId, setSelectedKitId] = useState("viral-reels-intermediate");
   const selectedKit = kits.find((k) => k.id === selectedKitId) || kits[1] || kits[0];
   const router = useRouter();
@@ -128,6 +80,11 @@ export default function CheckoutClient({ product, pricing }) {
     setSavedOrder(null);
   };
 
+  const handleApplyPromo = (e) => {
+    e.preventDefault();
+    setPromoError(applyPromo(promoInput) ? "" : "This promo code is not valid.");
+  };
+
   const handleCheckout = async (e) => {
     e.preventDefault();
     setError("");
@@ -159,10 +116,16 @@ export default function CheckoutClient({ product, pricing }) {
       const orderRes = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail, acceptedLicense, kitId: selectedKit.id }),
+        body: JSON.stringify({
+          email: cleanEmail,
+          acceptedLicense,
+          kitId: selectedKit.id,
+          promoCode: isPromoApplied ? promo.code : null,
+        }),
       });
 
       const orderData = await orderRes.json();
+      if (orderData.promoRejected) expirePromo();
       if (!orderRes.ok || !orderData.success) {
         throw new Error(orderData.error || "Failed to create order.");
       }
@@ -353,7 +316,7 @@ export default function CheckoutClient({ product, pricing }) {
                 placeholder="you@email.com"
                 value={recoverEmail}
                 onChange={(e) => setRecoverEmail(e.target.value)}
-                className="w-full bg-surface-container-lowest border-2 border-on-background px-3 py-2 font-body-md text-sm focus:outline-none focus:border-cobalt"
+                className="w-full bg-surface-container-lowest border-2 border-on-background px-3 py-2 font-body-md text-base lg:text-sm focus:outline-none focus:border-cobalt"
               />
             </div>
 
@@ -366,7 +329,7 @@ export default function CheckoutClient({ product, pricing }) {
                 placeholder="pay_... (leave blank to email)"
                 value={recoverPaymentId}
                 onChange={(e) => setRecoverPaymentId(e.target.value)}
-                className="w-full bg-surface-container-lowest border-2 border-on-background px-3 py-2 font-label-mono text-xs focus:outline-none focus:border-cobalt"
+                className="w-full bg-surface-container-lowest border-2 border-on-background px-3 py-2 font-label-mono text-base lg:text-xs focus:outline-none focus:border-cobalt"
               />
             </div>
 
@@ -396,7 +359,7 @@ export default function CheckoutClient({ product, pricing }) {
                   key={kit.id}
                   type="button"
                   onClick={() => setSelectedKitId(kit.id)}
-                  className={`relative border-2 border-on-background px-2 pt-3 pb-2 text-left transition-all cursor-pointer ${
+                  className={`relative border-2 border-on-background px-1.5 sm:px-2 lg:px-1.5 xl:px-2 pt-3 pb-2 text-left transition-all cursor-pointer ${
                     isSelected
                       ? "bg-primary-container text-on-background shadow-[2px_2px_0_0_#000] -translate-y-0.5"
                       : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container"
@@ -407,11 +370,11 @@ export default function CheckoutClient({ product, pricing }) {
                       ★ POPULAR
                     </span>
                   )}
-                  <span className="font-label-mono text-[9px] uppercase block leading-none">
+                  <span className="font-label-mono text-[9px] lg:text-[7.5px] xl:text-[9px] tracking-tighter sm:tracking-normal lg:tracking-tighter xl:tracking-normal uppercase block leading-none">
                     {kit.tier}
                   </span>
                   <span className="font-headline-md text-lg text-on-background leading-tight block mt-0.5">
-                    ₹{kit.activePriceInRupees}
+                    {formatRupees(priceOf(kit))}
                   </span>
                 </button>
               );
@@ -422,15 +385,15 @@ export default function CheckoutClient({ product, pricing }) {
           <div className="border-b-4 border-on-background pb-4 mb-4">
             <div className="flex items-end justify-between gap-2">
               <div>
-                {effectivePricing.isPromoActive && (
+                {isPromoApplied && (
                   <span className="font-label-mono text-xs line-through text-on-surface-variant block mb-0.5">
-                    ₹{selectedKit.basePriceInRupees}
+                    {formatRupees(selectedKit.basePriceInRupees)}
                   </span>
                 )}
                 <div className="flex items-start leading-none">
                   <span className="font-headline-md text-3xl text-on-background mt-1 mr-0.5">₹</span>
                   <span className="font-display-xl text-[74px] xl:text-[84px] leading-[0.8] tracking-tighter text-on-background">
-                    {selectedKit.activePriceInRupees}
+                    {priceOf(selectedKit).toLocaleString("en-IN")}
                   </span>
                 </div>
               </div>
@@ -448,16 +411,64 @@ export default function CheckoutClient({ product, pricing }) {
               </div>
             </div>
 
-            {effectivePricing.isPromoActive && (
-              <div className="mt-4">
+            {promo.isActive && (
+              <div className="mt-4 space-y-2">
                 <div className="border-4 border-secondary-container bg-secondary-container/10 px-3 py-2 -rotate-1 flex items-center justify-between gap-2 shadow-[3px_3px_0_0_#000]">
-                  <span className="font-display-xl text-lg sm:text-xl tracking-wide uppercase text-secondary leading-none">
-                    INTRODUCTORY OFFER
+                  <span className="leading-none">
+                    <span className="font-display-xl text-lg sm:text-xl tracking-wide uppercase text-secondary block">
+                      CODE {promo.code}
+                    </span>
+                    <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1">
+                      {promo.usesRemaining} of {promo.maxUses} uses left
+                    </span>
                   </span>
                   <span className="bg-secondary-container text-white px-2 py-0.5 font-label-mono text-[11px] font-bold uppercase shrink-0">
-                    {effectivePricing.discountPercent}% OFF
+                    {promo.discountPercent}% OFF
                   </span>
                 </div>
+
+                {isPromoApplied ? (
+                  <div className="flex items-center justify-between gap-2 font-label-mono text-[11px] uppercase text-on-background pt-1">
+                    <span role="status">
+                      {promo.code} applied, you save{" "}
+                      {formatRupees(selectedKit.basePriceInRupees - priceOf(selectedKit))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={removePromo}
+                      className="text-cobalt hover:underline uppercase cursor-pointer shrink-0"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleApplyPromo} className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      required
+                      aria-label="Promo code"
+                      placeholder="PROMO CODE"
+                      autoComplete="off"
+                      value={promoInput}
+                      onChange={(e) => {
+                        setPromoInput(e.target.value);
+                        setPromoError("");
+                      }}
+                      className="min-w-0 flex-1 bg-surface-container-lowest border-2 border-on-background px-3 py-2 font-label-mono text-base lg:text-xs uppercase focus:outline-none focus:border-cobalt"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-on-background text-background border-2 border-on-background px-4 font-headline-md text-base uppercase cursor-pointer hover:bg-cobalt hover:text-white"
+                    >
+                      Apply
+                    </button>
+                  </form>
+                )}
+                {promoError && (
+                  <p role="alert" className="font-label-mono text-[10px] text-error">
+                    {promoError}
+                  </p>
+                )}
               </div>
             )}
 
@@ -504,7 +515,7 @@ export default function CheckoutClient({ product, pricing }) {
                 placeholder="you@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-surface-container-lowest border-2 border-on-background px-3 py-2.5 font-body-md text-sm focus:outline-none focus:border-cobalt focus:shadow-[3px_3px_0_0_#0047FF] transition-all"
+                className="w-full bg-surface-container-lowest border-2 border-on-background px-3 py-2.5 font-body-md text-base lg:text-sm focus:outline-none focus:border-cobalt focus:shadow-[3px_3px_0_0_#0047FF] transition-all"
               />
               <span className="font-label-mono text-[9px] text-on-surface-variant block mt-1">
                 RECEIPT + PROTECTED .ZIP SENT HERE (PASS = EMAIL)
@@ -682,15 +693,16 @@ export default function CheckoutClient({ product, pricing }) {
       <div className="fixed bottom-0 inset-x-0 z-50 lg:hidden border-t-4 border-on-background bg-background flex items-center justify-between gap-3 px-4 py-3 shadow-[0_-4px_0_0_#000]">
         <div className="flex flex-col leading-tight">
           <span className="font-display-xl text-2xl text-on-background leading-none">
-            ₹{selectedKit.activePriceInRupees}
-            {effectivePricing.isPromoActive && (
+            {formatRupees(priceOf(selectedKit))}
+            {isPromoApplied && (
               <span className="font-label-mono text-[10px] text-on-surface-variant ml-2 line-through">
-                ₹{selectedKit.basePriceInRupees}
+                {formatRupees(selectedKit.basePriceInRupees)}
               </span>
             )}
           </span>
           <span className="font-label-mono text-[9px] uppercase text-cobalt">
-            {selectedKit.tier} · {effectivePricing.discountPercent}% OFF
+            {selectedKit.tier}
+            {isPromoApplied && ` · ${promo.discountPercent}% OFF`}
           </span>
         </div>
         <a

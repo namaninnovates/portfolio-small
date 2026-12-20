@@ -1,9 +1,14 @@
 import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
-import { count, eq } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
+import { cache } from 'react';
 
-const PROMO_LIMIT = 100;
-const DISCOUNT_PERCENT = 25;
+// The current promo code. A "use" is a paid order placed with the code.
+export const PROMO = {
+  code: 'NAMAN25',
+  discountPercent: 25,
+  maxUses: 100,
+};
 
 export const STORE_KITS = [
   {
@@ -12,7 +17,6 @@ export const STORE_KITS = [
     name: 'Basic — Your first paper reel today',
     tagline: 'Your first paper reel, without learning to edit.',
     basePriceInRupees: 332,
-    finalPriceInRupees: 249,
     zipKey: 'downloads/Origin-Paper-Kit-Basic.zip',
     badge: 'STARTER',
     accent: 'bg-background text-on-background',
@@ -29,7 +33,6 @@ export const STORE_KITS = [
     name: 'Intermediate — 7 worlds. 30 reels.',
     tagline: 'A new story world every day of the week.',
     basePriceInRupees: 665,
-    finalPriceInRupees: 499,
     zipKey: 'downloads/Origin-Paper-Kit-Intermediate.zip',
     badge: 'POPULAR',
     accent: 'bg-primary-container text-on-background',
@@ -46,7 +49,6 @@ export const STORE_KITS = [
     name: 'Pro — Full Fable Engine + 1-on-1',
     tagline: 'Characters that act, plus 20-min 1-on-1 setup call.',
     basePriceInRupees: 1732,
-    finalPriceInRupees: 1299,
     zipKey: 'downloads/Origin-Paper-Kit-Pro.zip',
     badge: 'FULL ENGINE',
     accent: 'bg-cobalt text-white',
@@ -66,47 +68,55 @@ export function getKitById(kitId) {
   );
 }
 
+function applyDiscount(priceInRupees) {
+  return Math.round(priceInRupees * (1 - PROMO.discountPercent / 100));
+}
+
 /**
- * Computes live store pricing from Neon DB for a given kit (or all kits):
- * First 100 paid buyers get 25% off; afterwards reverts to base price.
+ * Live promo status. If usage can't be read, the promo is treated as unavailable
+ * so the store never advertises a discount that checkout can't honour.
  */
-export async function getDynamicStorePricing(kitId = 'viral-reels-intermediate') {
-  let paidCount = 0;
+async function getPromoStatus() {
+  let usesRemaining = 0;
   try {
     const [row] = await db
       .select({ value: count() })
       .from(orders)
-      .where(eq(orders.status, 'paid'));
-    paidCount = Number(row?.value || 0);
+      .where(and(eq(orders.status, 'paid'), eq(orders.promoCode, PROMO.code)));
+    usesRemaining = Math.max(0, PROMO.maxUses - Number(row?.value || 0));
   } catch (err) {
-    console.warn('[pricing] Could not fetch paid order count, defaulting to 0:', err.message);
+    console.error('[pricing] Could not read promo usage, disabling promo:', err.message);
   }
+  return { ...PROMO, usesRemaining, isActive: usesRemaining > 0 };
+}
 
-  const kit = getKitById(kitId);
-  const isPromoActive = paidCount < PROMO_LIMIT;
-  const spotsRemaining = Math.max(0, PROMO_LIMIT - paidCount);
-  const finalPriceInRupees = isPromoActive ? kit.finalPriceInRupees : kit.basePriceInRupees;
+/**
+ * Everything the store page needs to show prices. Cached per request so the
+ * page and its metadata share one query.
+ */
+export const getStorePricing = cache(async () => ({
+  kits: STORE_KITS.map(({ zipKey, ...kit }) => ({
+    ...kit,
+    promoPriceInRupees: applyDiscount(kit.basePriceInRupees),
+  })),
+  promo: await getPromoStatus(),
+}));
 
-  const kits = STORE_KITS.map((k) => {
-    const price = isPromoActive ? k.finalPriceInRupees : k.basePriceInRupees;
-    return {
-      ...k,
-      activePriceInRupees: price,
-      amountInPaise: price * 100,
-      discountPercent: isPromoActive ? DISCOUNT_PERCENT : 0,
-    };
-  });
-
-  return {
-    kitId: kit.id,
-    basePriceInRupees: kit.basePriceInRupees,
-    finalPriceInRupees,
-    amountInPaise: finalPriceInRupees * 100,
-    discountPercent: isPromoActive ? DISCOUNT_PERCENT : 0,
-    promoLimit: PROMO_LIMIT,
-    paidCount,
-    spotsRemaining,
-    isPromoActive,
-    kits,
-  };
+/**
+ * Server-side price for an order. Returns an error instead of falling back to
+ * full price when a submitted code is invalid, so nobody pays more than they were shown.
+ */
+export async function getOrderPrice(kit, submittedCode) {
+  const code = String(submittedCode || '').trim().toUpperCase();
+  if (!code) {
+    return { amountInPaise: kit.basePriceInRupees * 100, promoCode: null };
+  }
+  if (code !== PROMO.code) {
+    return { error: 'This promo code is not valid.' };
+  }
+  const promo = await getPromoStatus();
+  if (!promo.isActive) {
+    return { error: `${PROMO.code} is no longer available. Prices have been updated.` };
+  }
+  return { amountInPaise: applyDiscount(kit.basePriceInRupees) * 100, promoCode: PROMO.code };
 }

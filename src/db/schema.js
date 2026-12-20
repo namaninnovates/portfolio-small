@@ -39,6 +39,7 @@ export const orders = pgTable('Order', {
   customerEmail: text('customerEmail').notNull(),
   customerPhone: text('customerPhone'),
   productId: text('productId').notNull().default('default-product'),
+  promoCode: text('promoCode'),
   downloadToken: text('downloadToken').unique(),
   downloadCount: integer('downloadCount').notNull().default(0),
   emailStatus: text('emailStatus').notNull().default('pending'), // 'pending' | 'sent' | 'sent_link_only' | 'failed' | 'skipped'

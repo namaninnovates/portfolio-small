@@ -1,29 +1,40 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import OfferBar from "@/components/OfferBar";
 import CheckoutClient from "@/components/CheckoutClient";
 import ViralReelsShowcase from "@/components/ViralReelsShowcase";
 import AgentWorkflowTerminal from "@/components/AgentWorkflowTerminal";
 import StoreViewTracker from "@/components/StoreViewTracker";
 import { IgReelsLogo, YtShortsLogo } from "@/components/PlatformLogos";
 import { getProductConfig } from "@/lib/razorpay";
-import { getDynamicStorePricing } from "@/lib/pricing";
+import { KitPrice, StorePricingProvider } from "@/components/StorePricing";
+import { getStorePricing } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Viral Reels Skill & Vault (25% Intro Offer) | IAMNAMANG",
-  description:
-    "1-click skill file + free ElevenLabs MCP + custom SFX + full viral workflow for Claude Code and coding agents. First 100 users get 25% off (₹499).",
-};
+export async function generateMetadata() {
+  const { kits, promo } = await getStorePricing();
+  const fromPrice = Math.min(...kits.map((kit) => kit.basePriceInRupees));
+  const offer = `${promo.discountPercent}% off with code ${promo.code}`;
+
+  return {
+    title: `Viral Reels Skill & Vault${promo.isActive ? ` (${offer})` : ""} | IAMNAMANG`,
+    description:
+      "1-click skill file + free ElevenLabs MCP + custom SFX + full viral workflow for Claude Code and coding agents. " +
+      `Kits from ₹${fromPrice}${promo.isActive ? `, ${offer}` : ""}.`,
+  };
+}
 
 export default async function StorePage() {
   const product = getProductConfig();
-  const pricing = await getDynamicStorePricing();
+  const pricing = await getStorePricing();
 
   return (
+    <StorePricingProvider pricing={pricing}>
     <main className="min-h-screen bg-background bg-grid-pattern flex flex-col justify-between selection:bg-primary-container selection:text-on-background">
       <StoreViewTracker path="/store" />
       <Navbar />
+      <OfferBar />
 
       <div className="pt-10 md:pt-14 pb-20 px-margin-mobile md:px-margin-desktop flex-1 max-w-[1360px] mx-auto w-full">
         {/* ─── 2-COLUMN SPLIT: HERO + CASCADE + BIG 1-CLICK SETUP ON LEFT, PRICE BOX + TERMINAL ON RIGHT ─── */}
@@ -71,7 +82,7 @@ export default async function StorePage() {
 
               {/* Mobile-only Tier Selector & Checkout right below Hero */}
               <div id="mobile-checkout-section" className="lg:hidden mt-6 mb-4 scroll-mt-24">
-                <CheckoutClient product={product} pricing={pricing} />
+                <CheckoutClient product={product} />
               </div>
             </section>
 
@@ -253,13 +264,13 @@ export default async function StorePage() {
                     <tr className="border-b-4 border-on-background bg-surface-container-low font-label-mono text-[9px] sm:text-[11px] uppercase">
                       <th className="p-2 sm:p-3.5 text-on-surface-variant w-[28%] sm:w-auto">FEATURE</th>
                       <th className="p-2 sm:p-3.5 border-l-2 border-on-background text-on-background">
-                        BASIC <span className="block font-headline-md text-sm sm:text-base">₹249</span>
+                        BASIC <span className="block font-headline-md text-sm sm:text-base"><KitPrice kitId="viral-reels-basic" /></span>
                       </th>
                       <th className="p-2 sm:p-3.5 border-l-2 border-on-background bg-primary-container text-on-background">
-                        INTER ★ <span className="block font-headline-md text-sm sm:text-base">₹499</span>
+                        INTER ★ <span className="block font-headline-md text-sm sm:text-base"><KitPrice kitId="viral-reels-intermediate" /></span>
                       </th>
                       <th className="p-2 sm:p-3.5 border-l-2 border-on-background bg-cobalt text-white">
-                        PRO <span className="block font-headline-md text-sm sm:text-base">₹1,299</span>
+                        PRO <span className="block font-headline-md text-sm sm:text-base"><KitPrice kitId="viral-reels-pro" /></span>
                       </th>
                     </tr>
                   </thead>
@@ -393,7 +404,7 @@ export default async function StorePage() {
                     WHICH KIT SHOULD I PICK?
                   </h4>
                   <p className="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                    Basic (₹249) gives Skill + Guide. Intermediate (₹499, Popular) adds 7 Worlds, ElevenLabs Voice Emotion &amp; Quality Checks. Pro (₹1,299) unlocks the Animal-Fable Pack, Emotion Engine &amp; 1-on-1 setup call.
+                    Basic (<KitPrice kitId="viral-reels-basic" />) gives Skill + Guide. Intermediate (<KitPrice kitId="viral-reels-intermediate" />, Popular) adds 7 Worlds, ElevenLabs Voice Emotion &amp; Quality Checks. Pro (<KitPrice kitId="viral-reels-pro" />) unlocks the Animal-Fable Pack, Emotion Engine &amp; 1-on-1 setup call.
                   </p>
                 </div>
 
@@ -471,7 +482,7 @@ export default async function StorePage() {
           {/* RIGHT COLUMN: CONSTANT PRICE BOX + WORKFLOW TERMINAL BELOW IT (4 COLS) */}
           <div id="checkout-section" className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
             <div className="hidden lg:block">
-              <CheckoutClient product={product} pricing={pricing} />
+              <CheckoutClient product={product} />
             </div>
             <AgentWorkflowTerminal />
           </div>
@@ -483,5 +494,6 @@ export default async function StorePage() {
 
       <Footer />
     </main>
+    </StorePricingProvider>
   );
 }

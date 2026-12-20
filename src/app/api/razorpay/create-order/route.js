@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
 import { getRazorpayClient, getProductConfig } from '@/lib/razorpay';
-import { getDynamicStorePricing, getKitById } from '@/lib/pricing';
+import { getKitById, getOrderPrice } from '@/lib/pricing';
 
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { name, email, phone, acceptedLicense, kitId } = body;
+    const { name, email, phone, acceptedLicense, kitId, promoCode } = body;
 
     if (!acceptedLicense) {
       return NextResponse.json(
@@ -22,13 +22,16 @@ export async function POST(req) {
     }
     const product = getProductConfig();
     const kit = getKitById(kitId);
-    const pricing = await getDynamicStorePricing(kit.id);
+    const price = await getOrderPrice(kit, promoCode);
+    if (price.error) {
+      return NextResponse.json({ error: price.error, promoRejected: true }, { status: 409 });
+    }
     const razorpay = getRazorpayClient();
 
-    // Create an order in Razorpay using server-enforced dynamic pricing
+    // Create an order in Razorpay using server-enforced pricing
     const receiptId = `rcpt_${Date.now().toString().slice(-8)}`;
     const razorpayOrder = await razorpay.orders.create({
-      amount: pricing.amountInPaise,
+      amount: price.amountInPaise,
       currency: product.currency,
       receipt: receiptId,
       notes: {
@@ -37,20 +40,21 @@ export async function POST(req) {
         customerName: name || '',
         customerEmail: normalizedEmail,
         customerPhone: phone || '',
-        promoApplied: pricing.isPromoActive ? 'FIRST_100_25_OFF' : 'NONE',
+        promoApplied: price.promoCode || 'NONE',
       },
     });
 
     // Record order in our database
     await db.insert(orders).values({
       razorpayOrderId: razorpayOrder.id,
-      amount: pricing.amountInPaise,
+      amount: price.amountInPaise,
       currency: product.currency,
       status: 'created',
       customerName: name ? String(name).trim() : null,
       customerEmail: normalizedEmail,
       customerPhone: phone ? String(phone).trim() : null,
       productId: kit.id,
+      promoCode: price.promoCode,
     });
 
     const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
