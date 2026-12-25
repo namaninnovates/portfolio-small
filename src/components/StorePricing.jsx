@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import { applyDiscount } from "@/lib/discount";
 
 const StorePricingContext = createContext(null);
 
@@ -17,29 +18,42 @@ export function useStorePricing() {
  * checkout card, comparison table and FAQ always show the same price.
  */
 export function StorePricingProvider({ pricing, children }) {
-  const [isPromoApplied, setIsPromoApplied] = useState(false);
-  const [isPromoExpired, setIsPromoExpired] = useState(false);
+  // The code the buyer applied (advertised or not), as confirmed by the server.
+  const [applied, setApplied] = useState(null);
+  const [isPublicPromoExpired, setIsPublicPromoExpired] = useState(false);
 
-  const promo = { ...pricing.promo, isActive: pricing.promo.isActive && !isPromoExpired };
+  const promo = { ...pricing.promo, isActive: pricing.promo.isActive && !isPublicPromoExpired };
 
-  const applyPromo = (code) => {
-    const matches = promo.isActive && code.trim().toUpperCase() === promo.code;
-    setIsPromoApplied(matches);
-    return matches;
+  // Resolves to an error message, or null when the code was applied.
+  const applyPromo = async (code) => {
+    try {
+      const res = await fetch("/api/store/promo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (!res.ok) return data.error || "This promo code is not valid.";
+      setApplied({ code: data.code, discountPercent: data.discountPercent });
+      return null;
+    } catch {
+      return "Could not check this code. Please try again.";
+    }
   };
 
   const value = {
     kits: pricing.kits,
     promo,
-    isPromoApplied,
+    applied,
     applyPromo,
-    removePromo: () => setIsPromoApplied(false),
+    removePromo: () => setApplied(null),
     // Called when the server rejects the code, e.g. the last use was just taken.
     expirePromo: () => {
-      setIsPromoApplied(false);
-      setIsPromoExpired(true);
+      if (applied?.code === pricing.promo.code) setIsPublicPromoExpired(true);
+      setApplied(null);
     },
-    priceOf: (kit) => (isPromoApplied ? kit.promoPriceInRupees : kit.basePriceInRupees),
+    priceOf: (kit) =>
+      applied ? applyDiscount(kit.basePriceInRupees, applied.discountPercent) : kit.basePriceInRupees,
   };
 
   return <StorePricingContext.Provider value={value}>{children}</StorePricingContext.Provider>;

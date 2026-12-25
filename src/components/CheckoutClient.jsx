@@ -21,7 +21,7 @@ function loadRazorpayScript() {
 }
 
 export default function CheckoutClient({ product }) {
-  const { kits, promo, isPromoApplied, applyPromo, removePromo, expirePromo, priceOf } =
+  const { kits, promo, applied, applyPromo, removePromo, expirePromo, priceOf } =
     useStorePricing();
   const [promoInput, setPromoInput] = useState("");
   const [promoError, setPromoError] = useState("");
@@ -80,9 +80,13 @@ export default function CheckoutClient({ product }) {
     setSavedOrder(null);
   };
 
-  const handleApplyPromo = (e) => {
+  const [isCheckingPromo, setIsCheckingPromo] = useState(false);
+
+  const handleApplyPromo = async (e) => {
     e.preventDefault();
-    setPromoError(applyPromo(promoInput) ? "" : "This promo code is not valid.");
+    setIsCheckingPromo(true);
+    setPromoError((await applyPromo(promoInput)) || "");
+    setIsCheckingPromo(false);
   };
 
   const handleCheckout = async (e) => {
@@ -120,7 +124,7 @@ export default function CheckoutClient({ product }) {
           email: cleanEmail,
           acceptedLicense,
           kitId: selectedKit.id,
-          promoCode: isPromoApplied ? promo.code : null,
+          promoCode: applied?.code || null,
         }),
       });
 
@@ -385,7 +389,7 @@ export default function CheckoutClient({ product }) {
           <div className="border-b-4 border-on-background pb-4 mb-4">
             <div className="flex items-end justify-between gap-2">
               <div>
-                {isPromoApplied && (
+                {applied && (
                   <span className="font-label-mono text-xs line-through text-on-surface-variant block mb-0.5">
                     {formatRupees(selectedKit.basePriceInRupees)}
                   </span>
@@ -411,8 +415,8 @@ export default function CheckoutClient({ product }) {
               </div>
             </div>
 
-            {promo.isActive && (
-              <div className="mt-4 space-y-2">
+            <div className="mt-4 space-y-2">
+              {promo.isActive && (
                 <div className="border-4 border-secondary-container bg-secondary-container/10 px-3 py-2 -rotate-1 flex items-center justify-between gap-2 shadow-[3px_3px_0_0_#000]">
                   <span className="leading-none">
                     <span className="font-display-xl text-lg sm:text-xl tracking-wide uppercase text-secondary block">
@@ -426,11 +430,12 @@ export default function CheckoutClient({ product }) {
                     {promo.discountPercent}% OFF
                   </span>
                 </div>
+              )}
 
-                {isPromoApplied ? (
+                {applied ? (
                   <div className="flex items-center justify-between gap-2 font-label-mono text-[11px] uppercase text-on-background pt-1">
                     <span role="status">
-                      {promo.code} applied, you save{" "}
+                      {applied.code} applied ({applied.discountPercent}% off), you save{" "}
                       {formatRupees(selectedKit.basePriceInRupees - priceOf(selectedKit))}
                     </span>
                     <button
@@ -458,9 +463,10 @@ export default function CheckoutClient({ product }) {
                     />
                     <button
                       type="submit"
-                      className="bg-on-background text-background border-2 border-on-background px-4 font-headline-md text-base uppercase cursor-pointer hover:bg-cobalt hover:text-white"
+                      disabled={isCheckingPromo}
+                      className="bg-on-background text-background border-2 border-on-background px-4 font-headline-md text-base uppercase cursor-pointer hover:bg-cobalt hover:text-white disabled:opacity-50"
                     >
-                      Apply
+                      {isCheckingPromo ? "..." : "Apply"}
                     </button>
                   </form>
                 )}
@@ -469,8 +475,7 @@ export default function CheckoutClient({ product }) {
                     {promoError}
                   </p>
                 )}
-              </div>
-            )}
+            </div>
 
             {selectedKit.tagline && (
               <p className="font-body-md text-xs text-on-surface-variant mt-3">
@@ -694,7 +699,7 @@ export default function CheckoutClient({ product }) {
         <div className="flex flex-col leading-tight">
           <span className="font-display-xl text-2xl text-on-background leading-none">
             {formatRupees(priceOf(selectedKit))}
-            {isPromoApplied && (
+            {applied && (
               <span className="font-label-mono text-[10px] text-on-surface-variant ml-2 line-through">
                 {formatRupees(selectedKit.basePriceInRupees)}
               </span>
@@ -702,7 +707,7 @@ export default function CheckoutClient({ product }) {
           </span>
           <span className="font-label-mono text-[9px] uppercase text-cobalt">
             {selectedKit.tier}
-            {isPromoApplied && ` · ${promo.discountPercent}% OFF`}
+            {applied && ` · ${applied.discountPercent}% OFF`}
           </span>
         </div>
         <a

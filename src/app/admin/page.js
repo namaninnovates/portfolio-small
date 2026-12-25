@@ -1,7 +1,7 @@
 import { db } from '@/lib/db'
 import { works as worksSchema, enquiries as enquiriesSchema, orders as ordersSchema, storeViews as storeViewsSchema } from '@/db/schema'
 import { asc, desc, count, countDistinct } from 'drizzle-orm'
-import { PROMO } from '@/lib/pricing'
+import { PROMOS } from '@/lib/pricing'
 import AdminClient from './AdminClient'
 
 export const dynamic = 'force-dynamic'
@@ -52,7 +52,7 @@ export default async function AdminPage() {
       initialWorks={works}
       initialEnquiries={enquiries}
       initialOrders={orders}
-      promo={PROMO}
+      promos={PROMOS}
       initialStoreViews={recentStoreViews}
       storeViewStats={{
         totalViews: Number(viewAgg?.totalViews || 0),

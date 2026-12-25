@@ -2,13 +2,15 @@ import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
 import { and, count, eq } from 'drizzle-orm';
 import { cache } from 'react';
+import { applyDiscount } from '@/lib/discount';
 
-// The current promo code. A "use" is a paid order placed with the code.
-export const PROMO = {
-  code: 'NAMAN25',
-  discountPercent: 25,
-  maxUses: 100,
-};
+// Promo codes. A "use" is a paid order placed with the code.
+// Only public codes are advertised on the store; the others work when typed
+// in but are never sent to the browser.
+export const PROMOS = [
+  { code: 'NAMAN25', discountPercent: 25, maxUses: 100, isPublic: true },
+  { code: 'EXPLAIN30', discountPercent: 30, maxUses: 100, isPublic: false },
+];
 
 export const STORE_KITS = [
   {
@@ -68,56 +70,70 @@ export function getKitById(kitId) {
   );
 }
 
-function applyDiscount(priceInRupees) {
-  return Math.round(priceInRupees * (1 - PROMO.discountPercent / 100));
-}
-
 /**
- * Live promo status, sent to the browser. Never include usage numbers here:
- * how many people have bought is private to the admin page. If usage can't be read, the promo is treated as unavailable
- * so the store never advertises a discount that checkout can't honour.
+ * Whether a promo still has uses left. Never send usage numbers to the browser:
+ * how many people have bought is private to the admin page. If usage can't be
+ * read, the promo is treated as unavailable so the store never offers a
+ * discount that checkout can't honour.
  */
-async function getPromoStatus() {
-  let isActive = false;
+async function isPromoAvailable(promo) {
   try {
     const [row] = await db
       .select({ value: count() })
       .from(orders)
-      .where(and(eq(orders.status, 'paid'), eq(orders.promoCode, PROMO.code)));
-    isActive = Number(row?.value || 0) < PROMO.maxUses;
+      .where(and(eq(orders.status, 'paid'), eq(orders.promoCode, promo.code)));
+    return Number(row?.value || 0) < promo.maxUses;
   } catch (err) {
-    console.error('[pricing] Could not read promo usage, disabling promo:', err.message);
+    console.error(`[pricing] Could not read ${promo.code} usage, disabling it:`, err.message);
+    return false;
   }
-  return { code: PROMO.code, discountPercent: PROMO.discountPercent, isActive };
 }
 
 /**
  * Everything the store page needs to show prices. Cached per request so the
  * page and its metadata share one query.
  */
-export const getStorePricing = cache(async () => ({
-  kits: STORE_KITS.map(({ zipKey, ...kit }) => ({
-    ...kit,
-    promoPriceInRupees: applyDiscount(kit.basePriceInRupees),
-  })),
-  promo: await getPromoStatus(),
-}));
+export const getStorePricing = cache(async () => {
+  const promo = PROMOS.find((p) => p.isPublic);
+  return {
+    kits: STORE_KITS.map(({ zipKey, ...kit }) => kit),
+    promo: promo
+      ? {
+          code: promo.code,
+          discountPercent: promo.discountPercent,
+          isActive: await isPromoAvailable(promo),
+        }
+      : { isActive: false },
+  };
+});
+
+/** Looks up a typed code, public or not. */
+export async function checkPromoCode(submittedCode) {
+  const code = String(submittedCode || '').trim().toUpperCase();
+  const promo = PROMOS.find((p) => p.code === code);
+  if (!promo) {
+    return { error: 'This promo code is not valid.' };
+  }
+  if (!(await isPromoAvailable(promo))) {
+    return { error: `${promo.code} is no longer available. Prices have been updated.` };
+  }
+  return promo;
+}
 
 /**
  * Server-side price for an order. Returns an error instead of falling back to
  * full price when a submitted code is invalid, so nobody pays more than they were shown.
  */
 export async function getOrderPrice(kit, submittedCode) {
-  const code = String(submittedCode || '').trim().toUpperCase();
-  if (!code) {
+  if (!String(submittedCode || '').trim()) {
     return { amountInPaise: kit.basePriceInRupees * 100, promoCode: null };
   }
-  if (code !== PROMO.code) {
-    return { error: 'This promo code is not valid.' };
+  const promo = await checkPromoCode(submittedCode);
+  if (promo.error) {
+    return { error: promo.error };
   }
-  const promo = await getPromoStatus();
-  if (!promo.isActive) {
-    return { error: `${PROMO.code} is no longer available. Prices have been updated.` };
-  }
-  return { amountInPaise: applyDiscount(kit.basePriceInRupees) * 100, promoCode: PROMO.code };
+  return {
+    amountInPaise: applyDiscount(kit.basePriceInRupees, promo.discountPercent) * 100,
+    promoCode: promo.code,
+  };
 }

@@ -10,7 +10,7 @@ export default function AdminClient({
   initialWorks,
   initialEnquiries = [],
   initialOrders = [],
-  promo,
+  promos = [],
   initialStoreViews = [],
   storeViewStats = { totalViews: 0, uniqueVisitors: 0 },
 }) {
@@ -288,7 +288,6 @@ export default function AdminClient({
   }
 
   const paidOrders = ordersList.filter((o) => o.status === 'paid')
-  const promoUses = paidOrders.filter((o) => o.promoCode === promo.code).length
   const totalRevenue = paidOrders.reduce((acc, o) => acc + Math.round((o.amount || 0) / 100), 0)
   const emailsSentCount = paidOrders.filter(
     (o) => o.emailStatus === 'sent' || o.emailStatus === 'sent_link_only'
@@ -693,7 +692,7 @@ export default function AdminClient({
           ) : activeTab === 'orders' ? (
             <div className="space-y-6">
               {/* Store Analytics Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                 <div className="bg-background border-4 border-on-background neo-shadow p-4">
                   <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
                     STORE PAGE VIEWS
@@ -742,17 +741,19 @@ export default function AdminClient({
                   </span>
                 </div>
 
-                <div className="bg-background border-4 border-on-background neo-shadow p-4">
-                  <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
-                    {promo.code} USED
-                  </span>
-                  <span className="font-display-xl text-4xl text-cobalt leading-none block">
-                    {promoUses}
-                  </span>
-                  <span className="font-label-mono text-[10px] text-on-surface-variant mt-1 block">
-                    of {promo.maxUses} paid uses
-                  </span>
-                </div>
+                {promos.map((promo) => (
+                  <div key={promo.code} className="bg-background border-4 border-on-background neo-shadow p-4">
+                    <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mb-1">
+                      {promo.code} USED · {promo.discountPercent}%{promo.isPublic ? '' : ' · HIDDEN'}
+                    </span>
+                    <span className="font-display-xl text-4xl text-cobalt leading-none block">
+                      {paidOrders.filter((o) => o.promoCode === promo.code).length}
+                    </span>
+                    <span className="font-label-mono text-[10px] text-on-surface-variant mt-1 block">
+                      of {promo.maxUses} paid uses
+                    </span>
+                  </div>
+                ))}
               </div>
 
               {/* Sub-tab Switcher: Purchases & Mail Logs vs Store Visitors */}

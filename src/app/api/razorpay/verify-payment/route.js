@@ -67,15 +67,23 @@ export async function POST(req) {
 
     // If webhook already processed & emailed this order, skip duplicate email and return confirmation cleanly
     if (!claimedPayment) {
+      // Re-read the order: the webhook may have marked it paid after we read it above,
+      // and its saved token is the only one that works.
+      const [paidOrder] = await db
+        .select()
+        .from(orders)
+        .where(eq(orders.id, order.id))
+        .limit(1);
+      const savedToken = paidOrder.downloadToken;
       return NextResponse.json({
         success: true,
         orderId: razorpay_order_id,
         paymentId: razorpay_payment_id,
-        downloadToken: order.downloadToken || downloadToken,
-        confirmationUrl: `/store/confirmation?token=${order.downloadToken || downloadToken}`,
-        downloadUrl: `${origin}/api/download?token=${order.downloadToken || downloadToken}`,
-        zipPassword: order.customerEmail,
-        emailStatus: order.emailStatus,
+        downloadToken: savedToken,
+        confirmationUrl: `/store/confirmation?token=${savedToken}`,
+        downloadUrl: `${origin}/api/download?token=${savedToken}`,
+        zipPassword: paidOrder.customerEmail,
+        emailStatus: paidOrder.emailStatus,
         productName: product.name,
         message: 'Payment already verified.',
       });
