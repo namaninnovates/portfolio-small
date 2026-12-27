@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { createWork, updateWork, deleteWork, getUploadPresignedUrl, updateWorksOrder } from '@/app/actions/workActions'
 import { logoutAction } from '@/app/actions/authActions'
 import { deleteEnquiry } from '@/app/actions/enquiryActions'
@@ -311,9 +312,9 @@ export default function AdminClient({
 
   return (
     <div className="min-h-screen bg-surface-container-low p-4 md:p-8">
-      <header className="flex justify-between items-center mb-8 border-b-4 border-on-background pb-4">
+      <header className="flex flex-wrap justify-between items-center gap-4 mb-8 border-b-4 border-on-background pb-4">
         <h1 className="font-headline-lg text-headline-lg uppercase">Admin Dashboard</h1>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <button 
             onClick={() => setActiveTab('works')}
             className={`px-4 py-2 font-label-mono text-label-mono uppercase border-4 border-on-background transition-all ${activeTab === 'works' ? 'bg-primary text-on-primary shadow-[4px_4px_0_0_#000] -translate-y-1' : 'bg-surface-variant text-on-background hover:bg-primary hover:text-on-primary'}`}
@@ -332,6 +333,12 @@ export default function AdminClient({
           >
             Store &amp; Orders ({paidOrders.length})
           </button>
+          <Link
+            href="/admin/qr-scans"
+            className="px-4 py-2 font-label-mono text-label-mono uppercase border-4 border-on-background transition-all bg-surface-variant text-on-background hover:bg-primary hover:text-on-primary"
+          >
+            QR Scans
+          </Link>
         </div>
         <button 
           onClick={handleLogout}

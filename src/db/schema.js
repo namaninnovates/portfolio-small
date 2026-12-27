@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, integer, boolean, index } from 'drizzle-orm/pg-core';
 import { createId } from '@paralleldrive/cuid2';
 
 export const works = pgTable('Work', {
@@ -62,3 +62,27 @@ export const storeViews = pgTable('StoreView', {
   ipHash: text('ipHash'),
   createdAt: timestamp('createdAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
 });
+
+export const qrCodes = pgTable('qr_codes', {
+  code: text('code').primaryKey(),
+  label: text('label').notNull(),
+  destination: text('destination').notNull(),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at', { precision: 3, withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});
+
+// No foreign key to qr_codes: scans of unknown codes are saved too.
+export const qrScans = pgTable('qr_scans', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  code: text('code').notNull(),
+  scannedAt: timestamp('scanned_at', { precision: 3, withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  visitorId: text('visitor_id').notNull(),
+  device: text('device').notNull(), // 'iPhone' | 'Android' | 'desktop' | 'other'
+  browser: text('browser').notNull(),
+  country: text('country'),
+  isBot: boolean('is_bot').notNull().default(false),
+  isPrefetch: boolean('is_prefetch').notNull().default(false),
+  userAgent: text('user_agent'),
+}, (table) => [
+  index('qr_scans_code_scanned_at_idx').on(table.code, table.scannedAt),
+]);
