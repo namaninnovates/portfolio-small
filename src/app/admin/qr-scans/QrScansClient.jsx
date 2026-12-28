@@ -8,7 +8,9 @@ import { QR_LINK_BASE } from '@/lib/qr'
 import CodeForm, { LinkLengthWarning } from './CodeForm'
 import DailyChart from './DailyChart'
 
-const REFRESH_MS = 15000
+const REFRESH_MS = 60 * 1000
+const IDLE_LIMIT_MS = 5 * 60 * 1000
+const ACTIVITY_EVENTS = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'visibilitychange']
 const NO_FILTERS = { code: '', from: '', to: '' }
 
 const cardClass = 'bg-background border-4 border-on-background neo-shadow p-4'
@@ -110,10 +112,26 @@ export default function QrScansClient({ initialStats }) {
   }, [])
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (!document.hidden) load(filters)
-    }, REFRESH_MS)
-    return () => clearInterval(timer)
+    let lastActivityAt = Date.now()
+    let hasMissedRefresh = false
+
+    const refresh = () => {
+      hasMissedRefresh = document.hidden || Date.now() - lastActivityAt >= IDLE_LIMIT_MS
+      if (!hasMissedRefresh) load(filters)
+    }
+    const onActivity = () => {
+      if (document.hidden) return
+      lastActivityAt = Date.now()
+      if (hasMissedRefresh) refresh()
+    }
+
+    const timer = setInterval(refresh, REFRESH_MS)
+    // Capture on document also catches scrolling inside the tables.
+    ACTIVITY_EVENTS.forEach((name) => document.addEventListener(name, onActivity, { capture: true, passive: true }))
+    return () => {
+      clearInterval(timer)
+      ACTIVITY_EVENTS.forEach((name) => document.removeEventListener(name, onActivity, { capture: true }))
+    }
   }, [filters, load])
 
   const changeFilters = (changes) => {
@@ -239,7 +257,7 @@ export default function QrScansClient({ initialStats }) {
               </div>
             </div>
             <p className="font-label-mono text-[10px] uppercase text-on-surface-variant">
-              Updated {stats.updatedAt}. India time. Refreshes every 15 seconds.
+              Updated {stats.updatedAt}. India time. Refreshes every minute while you use this page.
               {hasDates && ' Today, yesterday, 7 and 30 days ignore the date filter.'}
             </p>
 

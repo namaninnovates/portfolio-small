@@ -1,7 +1,14 @@
 import { after } from 'next/server';
 import { createId } from '@paralleldrive/cuid2';
 import { isbot } from 'isbot';
-import { buildRedirectPath, detectBrowser, detectDevice, NO_CODE, normalizeCode } from '@/lib/qr';
+import {
+  buildRedirectPath,
+  detectBrowser,
+  detectDevice,
+  NO_CODE,
+  normalizeCode,
+  OFFLINE_DESTINATIONS,
+} from '@/lib/qr';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,8 +48,9 @@ function withTimeLimit(promise) {
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
 
-// Null means the fallback page: unknown code, paused code, or no answer from the database.
-const findDestination = (code) => withTimeLimit(readDestination(code)).catch(() => null);
+// Null means the fallback page. An unknown or paused code always gets it.
+const findDestination = (code) =>
+  withTimeLimit(readDestination(code)).catch(() => OFFLINE_DESTINATIONS[code] ?? null);
 
 async function readCode(params) {
   const { code: segments = [] } = await params;

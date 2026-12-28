@@ -4,6 +4,9 @@ export const QR_LINK_MAX_LENGTH = 26;
 export const NO_CODE = 'none';
 export const FALLBACK_DESTINATION = '/store';
 
+// Where a code goes when the database can't answer. Codes not listed use FALLBACK_DESTINATION.
+export const OFFLINE_DESTINATIONS = { s1: '/free-skill' };
+
 const CODE_PATTERN = /^[a-z0-9-]{1,20}$/;
 const PLACEHOLDER_ORIGIN = 'https://site.invalid';
 
